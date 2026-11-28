@@ -186,3 +186,38 @@ failure report and retains the package files. Do not assign a test file to
 multiple workers. If a repair needs a shared production file, assign the whole
 file to one owner before editing. Record any transfer here after the previous
 owner stops.
+
+## Restarted delivery: Settings reachability (2026-11-28)
+
+The user restarted the original migration deliverables after the source-only
+handoff at Web `8ad185373c3abde9647bc3decce4b0c5219f43ab`. The earlier completion
+record remains historical and does not accept the six package sets.
+
+App run `46080409917`, job `140777945416`, resolved Core
+`b756b2eaf9fb941d6bdad30a7ba4262d7341e2ce` and Flutter
+`244a0e8abb3085e8675589b13e219af8c41cb7aa`. It reported 310 passed, one failed,
+and six skipped. The desktop 320px / 2x navigation test passed its catalog
+checks, then failed the Settings ListTile hit-test assertion at test line 680.
+
+Current ownership supersedes the earlier implementation assignments for this
+bounded repair: p2 diagnoses source and fixture behavior, p3 owns only
+`test/web_tools_navigation_test.dart`, p4 reviews independently without edits,
+and p5 watches hosted CI and package evidence. Root owns this plan record,
+integration, commits, gate requests and dispatch. Target `w6V:p1` owns target
+Git writes and exact-SHA acknowledgement.
+
+The reviewed candidate adds a settled frame after the helper's scoped
+`scrollUntilVisible` call and before its unchanged `hitTestable` assertion.
+The helper must observe rendered scroll geometry before tapping Settings.
+Static inspection supports this render boundary; it does not prove the hosted
+failure cause. The offline profile has no persistent loading animation, and
+hidden workbench pages disable tickers. All existing assertions, the real
+profile and Settings route, viewport, text scale, tests and workflow gates
+remain intact. No production or dependency pin change is included.
+
+Validation remains pending on GitHub-hosted runners: exact-SHA Cloud checks
+and App packages must execute the full suite. Preserve the six existing skips
+as separate outcomes. Then complete all six platform package-content gates,
+eight required package files and their actual signing evidence. Follow the
+push gate and repeat target ff-only/parity/ACK at each newly published SHA.
+No local tests, analyzers, builds, installs, downloads or cleanup are authorized.

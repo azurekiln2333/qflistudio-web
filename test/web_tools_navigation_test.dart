@@ -677,6 +677,7 @@ Future<void> _expectOfflineSettings(WidgetTester tester) async {
     200,
     scrollable: find.descendant(of: profile, matching: find.byType(Scrollable)),
   );
+  await tester.pumpAndSettle();
   expect(settings.hitTestable(), findsOneWidget);
   expect(find.text('未登录'), findsNothing);
   expect(find.text('退出登录'), findsNothing);
