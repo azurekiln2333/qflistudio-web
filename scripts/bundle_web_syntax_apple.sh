@@ -46,7 +46,7 @@ if [[ "$platform" == macos ]]; then
   install_name_tool -id "@rpath/$library" "$installed"
   identity="${EXPANDED_CODE_SIGN_IDENTITY:--}"
   if [[ -z "$identity" ]]; then identity=-; fi
-  options=()
+  options=(--force --sign "$identity")
   if [[ "$identity" != - ]]; then options+=(--timestamp --options runtime); fi
-  codesign --force --sign "$identity" "${options[@]}" "$installed"
+  codesign "${options[@]}" "$installed"
 fi
