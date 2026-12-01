@@ -28,7 +28,7 @@ class ProcessNginxHost implements NginxHost {
       r'nginx/(\d+\.\d+\.\d+)',
     ).firstMatch('${info.stderr}')?.group(1);
     if (info.exitCode != 0 || version == null) {
-      throw StateError('无法确认 Nginx 运行文件：${info.stderr}');
+      throw StateError('Nginx 版本检查失败：${info.stderr}');
     }
     return version;
   }
@@ -125,7 +125,7 @@ class EmbeddedNginxHost implements NginxHost {
   Future<String> version() async {
     final value = await channel.invokeMethod<String>('version');
     if (value == null || !RegExp(r'^\d+\.\d+\.\d+$').hasMatch(value)) {
-      throw StateError('无法确认原生 Nginx 版本');
+      throw StateError('原生 Nginx 未返回有效版本号');
     }
     return value;
   }
