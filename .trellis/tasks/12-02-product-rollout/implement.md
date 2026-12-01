@@ -3,7 +3,7 @@
 - [x] Read global/project/workflow instructions and current rollout plan.
 - [x] Confirm main gpt-6-astra ultra and all four Pi gpt-6.1-sol max.
 - [x] Capture baseline branch/PR/worktree and CI metadata.
-- [ ] Append exact approved collaboration block; commit the completed change.
+- [x] Append exact approved collaboration block; commit the completed change.
 - [ ] Review Trellis 0.6.17 generated files and commit accepted files.
 - [ ] Audit UI/localization and commit required changes.
 - [ ] Add unsigned OHOS APP output, Android release contract and manifest.
@@ -12,6 +12,7 @@
 - [ ] Review and track all PR jobs to success, then merge.
 - [ ] Reconcile branches, worktrees and PRs; recycle temporary material.
 - [ ] Verify latest main workflows and record final evidence and specification.
+- [ ] Rewrite three user READMEs and move developer notes; commit each file.
 
 ## Ownership
 
