@@ -260,7 +260,7 @@ jobs:
           mkdir -p build/ci/logs build/ci/packages
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
-            clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+            clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libsecret-1-dev
 
       - name: Set up application build
         uses: ./.github/actions/setup-app-build
@@ -331,7 +331,7 @@ jobs:
             echo 'Homepage: https://github.com/azurekiln2333/qflistudio-web'
             echo 'Section: devel'
             echo 'Priority: optional'
-            echo 'Depends: libgtk-3-0t64 | libgtk-3-0, liblzma5'
+            echo 'Depends: libgtk-3-0t64 | libgtk-3-0, liblzma5, libsecret-1-0'
             echo "Installed-Size: $installed_kb"
             echo 'Description: QFLIWebForge offline web IDE'
             echo ' QFLIWebForge edits and previews web projects offline.'
@@ -429,7 +429,7 @@ jobs:
           # Install into a runner-local directory so the compiler path is fixed.
           target="$RUNNER_TEMP/innosetup-$INNOSETUP_VERSION"
           rm -rf "$target"
-          "$(cygpath -w "$installer")" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- \
+          "$(cygpath -u "$installer")" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- \
             /NOICONS "/DIR=$(cygpath -w "$target")" \
             2>&1 | tee build/ci/logs/windows-innosetup-install.log
           test -f "$target/ISCC.exe"
