@@ -14,6 +14,8 @@ the same tree, and it is removed afterwards. A Debian package is extracted with
 
 import argparse
 import hashlib
+import io
+import json
 import os
 from pathlib import Path
 import posixpath
@@ -29,6 +31,11 @@ NGINX_MARKER = b"nginx/1.31.6"
 SYNTAX_MARKER = b"QuickJS 2026-06-04"
 ANDROID_ABIS = ["arm64-v8a", "armeabi-v7a", "x86_64"]
 OHOS_ABIS = ["arm64-v8a"]
+OHOS_BUNDLE_NAME = "com.azurekiln.qfli.web"
+OHOS_RUNTIME_LIBRARIES = {
+    "libapp.so", "libflutter.so", "libqfli_nginx_napi.so",
+    "libqfli_web_syntax.so", "libqfli_web_cdp_transport.so",
+}
 # ZIP containers the product ships under a platform extension.
 ZIP_SUFFIXES = (".zip", ".apk", ".ipa", ".hap")
 TAR_SUFFIXES = (".tar.gz", ".tgz", ".tar")
@@ -336,6 +343,73 @@ def load_package(platform, package, strip):
         raise
 
 
+def read_json_member(sizes, read, name, label):
+    if not sizes.get(name):
+        raise PackageError(f"{label} has no nonempty {name}")
+    try:
+        data = json.loads(read(name))
+    except (ValueError, UnicodeError) as error:
+        raise PackageError(f"{label} has invalid JSON in {name}: {error}") from error
+    if not isinstance(data, dict):
+        raise PackageError(f"{label} {name} must contain a JSON object")
+    return data
+
+
+def check_ohos_pack_info(sizes, read, label, module):
+    info = read_json_member(sizes, read, "pack.info", label)
+    summary = info.get("summary")
+    app = summary.get("app") if isinstance(summary, dict) else None
+    if not isinstance(app, dict) or app.get("bundleName") != OHOS_BUNDLE_NAME:
+        raise PackageError(f"{label} pack.info requires bundleName {OHOS_BUNDLE_NAME}")
+    version = app.get("version")
+    expected = module["app"]
+    if not isinstance(version, dict) or (
+        version.get("code"), version.get("name")
+    ) != (expected["versionCode"], expected["versionName"]):
+        raise PackageError(f"{label} pack.info version differs from module.json")
+    modules = summary.get("modules")
+    if not isinstance(modules, list) or len(modules) != 1:
+        raise PackageError(f"{label} pack.info must describe exactly the entry module")
+    distro = modules[0].get("distro") if isinstance(modules[0], dict) else None
+    if not isinstance(distro, dict) or (
+        distro.get("moduleName"), distro.get("moduleType")
+    ) != ("entry", "entry"):
+        raise PackageError(f"{label} pack.info must describe module entry of type entry")
+    print(f"PASS identity: {label} pack.info {OHOS_BUNDLE_NAME}, version {version}")
+
+
+def check_ohos_metadata(sizes, read, label):
+    module = read_json_member(sizes, read, "module.json", label)
+    app, entry = module.get("app"), module.get("module")
+    if not isinstance(app, dict) or app.get("bundleName") != OHOS_BUNDLE_NAME:
+        raise PackageError(f"{label} module.json requires bundleName {OHOS_BUNDLE_NAME}")
+    if not isinstance(entry, dict) or (entry.get("name"), entry.get("type")) != ("entry", "entry"):
+        raise PackageError(f"{label} module.json requires module entry of type entry")
+    if (type(app.get("versionCode")) is not int or app["versionCode"] <= 0 or
+            not isinstance(app.get("versionName"), str) or not app["versionName"]):
+        raise PackageError(f"{label} module.json requires a valid application version")
+    if "pack.info" in sizes:
+        check_ohos_pack_info(sizes, read, label, module)
+    print(f"PASS identity: {label} module.json {OHOS_BUNDLE_NAME}, module entry")
+    return module
+
+
+def check_ohos_elf(sizes, read, label):
+    machines = {"arm64-v8a": 183, "x86_64": 62}
+    for name in sorted(sizes):
+        parts = name.split("/")
+        if len(parts) < 3 or parts[0] != "libs" or not name.endswith(".so"):
+            continue
+        abi = parts[1]
+        data = read(name)
+        if (abi not in machines or len(data) < 64 or data[:4] != b"\x7fELF" or
+                data[4] != 2 or data[5] != 1 or data[6] != 1 or
+                int.from_bytes(data[16:18], "little") != 3 or
+                int.from_bytes(data[18:20], "little") != machines[abi]):
+            raise PackageError(f"{label} {name} is not a little-endian ELF64 shared library for {abi}")
+        print(f"PASS ELF: {label} {name}, ELF64 DYN machine {machines[abi]}")
+
+
 def check_members(platform, sizes, read, abis, label):
     required, markers = requirements_for(platform, abis)
     problems = []
@@ -356,7 +430,28 @@ def check_members(platform, sizes, read, abis, label):
         })
         if not actual_abis:
             problems.append(f"missing {platform} ABI native members")
-        for abi in actual_abis:
+        runtime_abis = actual_abis
+        if platform == "ohos":
+            # Flutter plugins can retain dependency-only ABI directories even
+            # when the application targets arm64. A directory is not a shipped
+            # runtime: every ABI containing ANY product/engine library must
+            # carry ALL five, and the runtime set must equal the requested set.
+            runtime_abis = sorted({
+                name.split("/")[1] for name in sizes
+                if name.startswith("libs/") and len(name.split("/")) == 3
+                and name.rsplit("/", 1)[-1] in OHOS_RUNTIME_LIBRARIES
+            })
+            expected_abis = sorted(set(abis or OHOS_ABIS))
+            if runtime_abis != expected_abis:
+                problems.append(f"OHOS runtime ABI set {runtime_abis} differs from requested {expected_abis}")
+            for abi in sorted(set(actual_abis) - set(runtime_abis)):
+                print(f"INFO: {label} dependency-only ABI {abi}; no application runtime claimed")
+            try:
+                check_ohos_metadata(sizes, read, label)
+                check_ohos_elf(sizes, read, label)
+            except PackageError as error:
+                problems.append(str(error))
+        for abi in runtime_abis:
             abi_required, abi_markers = requirements_for(platform, [abi])
             for member in abi_required:
                 if member.startswith(prefix + abi + "/"):
@@ -385,7 +480,7 @@ def check_members(platform, sizes, read, abis, label):
             problems.append("missing member: Contents/MacOS/<executable>")
         else:
             print(f"PASS member: {label} {executables[0]} ({sizes[executables[0]]} bytes)")
-    # Check non-ABI native markers once. Mobile markers were checked per actual ABI.
+    # Check non-ABI native markers once. Mobile markers were checked per runtime ABI.
     if platform not in ("android", "ohos"):
         for member, expected in markers.items():
             if member not in sizes or sizes[member] == 0:
@@ -416,6 +511,43 @@ def verify(platform, package, abis, label="package", strip=False):
     except Exception:
         close()
         raise
+
+
+def verify_ohos_app(path, reference, abis):
+    """Check the App Pack and its entry HAP against the standalone payload."""
+    path = Path(path)
+    if path.suffix.lower() != ".app" or not path.is_file() or path.stat().st_size == 0:
+        raise PackageError(f"OHOS App Pack not found or empty: {path}")
+    sizes, read, close = read_zip(path, "ohos")
+    try:
+        haps = sorted(name for name in sizes if name.endswith(".hap"))
+        hsps = sorted(name for name in sizes if name.endswith(".hsp"))
+        if len(haps) != 1 or hsps:
+            raise PackageError(f"OHOS APP requires exactly one HAP and no HSP: HAPs={haps}, HSPs={hsps}")
+        if not sizes[haps[0]]:
+            raise PackageError(f"OHOS APP has an empty HAP: {haps[0]}")
+        nested_sizes, nested_read, nested_close = read_zip(io.BytesIO(read(haps[0])), "ohos")
+        try:
+            check_members("ohos", nested_sizes, nested_read, abis, "APP entry HAP")
+            module = read_json_member(nested_sizes, nested_read, "module.json", "APP entry HAP")
+            check_ohos_pack_info(sizes, read, "APP", module)
+            reference_sizes, reference_read = reference
+            if set(reference_sizes) != set(nested_sizes):
+                raise PackageError("APP entry HAP member set differs from standalone HAP")
+            # assembleApp can regenerate pack.info when it packages a HAP.
+            # Compare every other member byte for byte, with no payload extras.
+            built = {name: digest for name, digest in tree_digests(reference_sizes, reference_read).items()
+                     if name != "pack.info"}
+            nested = {name: digest for name, digest in tree_digests(nested_sizes, nested_read).items()
+                      if name != "pack.info"}
+            compare_tree(built, nested, "standalone HAP", "APP entry HAP")
+            if "pack.info" in nested_sizes:
+                check_ohos_pack_info(nested_sizes, nested_read, "APP entry HAP", module)
+            print(f"PASS APP: {path.name} contains the verified entry HAP payload")
+        finally:
+            nested_close()
+    finally:
+        close()
 
 
 def tree_digests(sizes, read):
@@ -677,6 +809,8 @@ def main():
     parser.add_argument("--package", required=True, action="append", dest="packages",
                         help="Archive or directory to check. Repeat for every upload "
                              "form; for macOS pass the .app directory and use --image")
+    parser.add_argument("--app", type=Path,
+                        help="OHOS only: unsigned App Pack containing the verified entry HAP")
     parser.add_argument("--image",
                         help="macOS only: the dmg built from the verified .app")
     parser.add_argument("--installer",
@@ -690,6 +824,8 @@ def main():
                              "or came from a tracked prebuilt")
     args = parser.parse_args()
 
+    if args.app and (args.platform != "ohos" or len(args.packages) != 1):
+        parser.error("--app requires OHOS and exactly one standalone --package HAP")
     if args.image and args.platform != "macos":
         parser.error("--image applies to macOS only")
     if args.platform == "macos" and not args.image:
@@ -708,11 +844,15 @@ def main():
             readers.append(close)
             if index == 0:
                 primary = (sizes, read)
+        if args.app:
+            verify_ohos_app(args.app, primary, args.abis)
         if args.installer:
             verify_installer(args.platform, args.installer, reference=primary)
         if args.image:
             verify_macos_image(args.image, args.packages[0])
         artifacts = [Path(item) for item in args.packages]
+        if args.app:
+            artifacts.append(args.app)
         if args.installer:
             artifacts.append(Path(args.installer))
         if args.image:

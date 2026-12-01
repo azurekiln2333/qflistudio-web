@@ -1,6 +1,6 @@
 {
   "app": {
-    // Unsigned by default. CI signing material must come from Actions secrets.
+    // Keep HAP and APP unsigned. qflistudio-release owns distribution signing.
     "signingConfigs": [],
     "products": [
       {
