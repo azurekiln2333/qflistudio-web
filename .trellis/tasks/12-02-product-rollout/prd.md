@@ -37,3 +37,13 @@ is outside this task.
   caches, artifacts and private signing material stay outside commits.
 - Core b756b2eaf9fb941d6bdad30a7ba4262d7341e2ce and Flutter
   244a0e8abb3085e8675589b13e219af8c41cb7aa remain pinned.
+
+## User documentation addition
+
+The user added parent section 5 on 2026-12-02. Provide README.md in English,
+docs/README.zh-CN.md in Simplified Chinese and docs/README.zh-TW.md in Taiwan
+Traditional Chinese. Each has matching facts and sections, 40-100 lines,
+the actual UI product name and links between languages. Cover user features,
+platforms, getting started, privacy, limitations, related projects and license.
+Move all developer details into docs/development.md without losing evidence.
+Use the approved ste-zh skill in 中文-顺 mode. Commit each document separately.
