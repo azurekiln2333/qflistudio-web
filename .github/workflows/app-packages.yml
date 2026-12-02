@@ -344,10 +344,8 @@ jobs:
             "$INNOSETUP_URL" --output "$installer"
           printf '%s  %s\n' "$INNOSETUP_SHA256" "$installer" | sha256sum --check \
             2>&1 | tee build/ci/logs/windows-innosetup-hash.log
-          INNOSETUP_INSTALLER="$installer" INNOSETUP_EXPECTED_SIGNER="$INNOSETUP_SIGNER" \
-            INNOSETUP_VERSION="$INNOSETUP_VERSION" \
-            powershell -NoProfile -NonInteractive -Command - <<'POWERSHELL' \
-            2>&1 | tee build/ci/logs/windows-innosetup-signature.log
+          signature_script="$RUNNER_TEMP/verify-innosetup.ps1"
+          cat > "$signature_script" <<'POWERSHELL'
           $ErrorActionPreference = 'Stop'
           $path = $env:INNOSETUP_INSTALLER
           $expected = $env:INNOSETUP_EXPECTED_SIGNER
@@ -383,6 +381,14 @@ jobs:
           "PASS product version: $observed (pinned $($env:INNOSETUP_VERSION))"
           "PASS SHA-256: $((Get-FileHash -Algorithm SHA256 -Path $path).Hash.ToLowerInvariant())"
           POWERSHELL
+          INNOSETUP_INSTALLER="$installer" INNOSETUP_EXPECTED_SIGNER="$INNOSETUP_SIGNER" \
+            INNOSETUP_VERSION="$INNOSETUP_VERSION" \
+            powershell -NoProfile -NonInteractive \
+              -File "$(cygpath -w "$signature_script")" \
+              2>&1 | tee build/ci/logs/windows-innosetup-signature.log
+          grep -Fq 'PASS signature:' build/ci/logs/windows-innosetup-signature.log
+          grep -Fq 'PASS product version:' build/ci/logs/windows-innosetup-signature.log
+          grep -Fq 'PASS SHA-256:' build/ci/logs/windows-innosetup-signature.log
           # Keep a distinct basename: MSYS cleanup can resolve an implicit .exe suffix.
           target="$RUNNER_TEMP/innosetup-$INNOSETUP_VERSION-compiler"
           rm -rf "$target"
