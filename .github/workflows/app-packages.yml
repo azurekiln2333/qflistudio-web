@@ -383,14 +383,15 @@ jobs:
           "PASS product version: $observed (pinned $($env:INNOSETUP_VERSION))"
           "PASS SHA-256: $((Get-FileHash -Algorithm SHA256 -Path $path).Hash.ToLowerInvariant())"
           POWERSHELL
-          # Install into a runner-local directory so the compiler path is fixed.
-          target="$RUNNER_TEMP/innosetup-$INNOSETUP_VERSION"
+          # Keep a distinct basename: MSYS cleanup can resolve an implicit .exe suffix.
+          target="$RUNNER_TEMP/innosetup-$INNOSETUP_VERSION-compiler"
           rm -rf "$target"
-          "$(cygpath -u "$installer")" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- \
+          test -s "$installer"
+          MSYS_NO_PATHCONV=1 "$(cygpath -u "$installer")" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- \
             /NOICONS "/DIR=$(cygpath -w "$target")" \
             2>&1 | tee build/ci/logs/windows-innosetup-install.log
           test -f "$target/ISCC.exe"
-          printf 'QFLI_ISCC=%s\n' "$(cygpath -w "$target/ISCC.exe")" >> "$GITHUB_ENV"
+          printf 'QFLI_ISCC=%s\n' "$(cygpath -u "$target/ISCC.exe")" >> "$GITHUB_ENV"
           rm -f "$installer"
 
       - name: Set up application build
@@ -488,7 +489,7 @@ jobs:
           print(archive)
           PY
           # Inno Setup writes qfli-webforge-<version>-windows-x86_64-setup.exe.
-          "$QFLI_ISCC" /Qp \
+          MSYS_NO_PATHCONV=1 "$QFLI_ISCC" /Qp \
             /DSourceDir="$(cygpath -w "$stage/$name")" \
             /DOutputDir="$(cygpath -w "$PWD/build/ci/packages")" \
             /DAppVersion="$QFLI_PACKAGE_VERSION" \
