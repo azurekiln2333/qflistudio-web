@@ -128,8 +128,8 @@ and a clean APK build verifies the resulting dependency selection.
 ## 9. WebForge rollout package contract — 2026-12-02
 
 This `qfli_web` contract records rollout commits `90f3724`, `f31781f`,
-`cfaf24b` and `cc25aaa`. Cross-app packaging remains research-only until its
-scope and contract are approved.
+`cfaf24b`, `cc25aaa`, `97daa6d` and `84fb4a1`. Cross-app packaging remains
+research-only until its scope and contract are approved.
 
 ### Manifest and identities
 
@@ -150,21 +150,43 @@ history.
 ### OHOS outputs, ABI and verification
 
 `.github/workflows/app-packages.yml` requires empty `signingConfigs` and no
-product `signingConfig`. It builds an unsigned release HAP and APP, and locates
-exactly one fresh nonempty file of each type. Outputs come from
-`ohos/entry/build/default/outputs/default/` and
-`ohos/build/outputs/default/`; uploaded filenames are
+product `signingConfig`. Since commit `84fb4a1`, it builds the unsigned release
+HAP and APP through one Flutter command:
+
+```bash
+flutter build app --release --target-platform ohos-arm64 --no-codesign \
+  --dart-define="QFLI_GITHUB_CLIENT_ID=${QFLI_GITHUB_CLIENT_ID:-}"
+```
+
+`QFLI_GITHUB_CLIENT_ID` defaults to an empty value. At pinned Flutter commit
+`244a0e8abb3085e8675589b13e219af8c41cb7aa`, `build_app.dart` supports the
+`app` command, `codesign` flag and `target-platform` option. `buildApp` calls
+`assembleApp` with the Flutter build inputs. Hvigor receives
+`-p TARGET_PLATFORM=ohos-arm64` and the properties from
+`BuildInfo.toEnvironmentConfig()`, including encoded `DART_DEFINES`. Preserve
+these properties; do not follow the Flutter command with a bare `assembleApp`
+that drops the target and build configuration.
+
+The HAP is
+`ohos/entry/build/default/outputs/default/entry-default-unsigned.hap`.
+The raw APP is `ohos/build/outputs/default/ohos-default-unsigned.app`;
+Flutter copies it to `build/ohos/app/ohos-default-unsigned.app`. The current
+workflow verifies and stages the raw APP, not that final Flutter copy. It
+requires exactly one `*-unsigned.hap` in the HAP directory and one `*.app` in
+the raw APP directory. Both must be nonempty and have modification times at
+or after the build-start marker. Uploaded filenames are
 `qfli-webforge-<version>-ohos-arm64.hap` and
 `qfli-webforge-<version>-ohos-arm64.app`.
 
-The intended HAP runtime is arm64-v8a. The workflow restricts the runner copy
-of entry-module `abiFilters` to arm64-v8a. However, hosted run `46787344986`
-built both outputs but `assembleApp` added x86_64 `libapp.so` and
-`libflutter.so` while module native ABI remained arm64-v8a. The verifier rejects
-this partial runtime, as required. Do not count the outputs as a valid package
-set. The Flutter target property that prevents it remains under investigation;
-do not guess a workaround. Separate arm64-v8a and x86_64 native Nginx archives
-do not establish that the HAP contains two Flutter runtimes.
+The required HAP runtime is arm64-v8a. The workflow also restricts the runner
+copy of entry-module `abiFilters` to arm64-v8a. Historical run `46787344986`,
+before `84fb4a1`, built both outputs but its separate bare `assembleApp`
+added x86_64 `libapp.so` and `libflutter.so` while module native ABI remained
+arm64-v8a. The verifier rejected that partial runtime, as required. Those
+outputs are not a valid package set. This records the earlier failure, not
+current command behavior or a successful run of the corrected command.
+Separate arm64-v8a and x86_64 native Nginx archives do not establish that the
+HAP contains two Flutter runtimes.
 
 `scripts/verify_app_package.py` requires the runtime ABI set to equal the
 requested set. Each runtime ABI must contain `libapp.so`, `libflutter.so`,
@@ -200,14 +222,19 @@ The macOS bundle scripts initialize signing arrays with mandatory
 only for non-ad-hoc identities. Keep arrays nonempty under Bash 3 with `set -u`.
 
 The Windows job verifies the pinned Inno installer and runs its PowerShell
-check with `powershell -File`. Run `46793226937`, job `143164080251` (Provision
-pinned Inno Setup compiler), succeeded; the rest of the package build was still
-running at review. Before installation, require all three markers:
-`PASS signature:`, `PASS product version:` and `PASS SHA-256:`. Preserve the
-installer's `.exe` source and install to the distinct `-compiler` target. Keep
-`ISCC.exe` on a Unix path for Bash, use `cygpath -w` for `/DSourceDir` and
-`/DOutputDir`, and set `MSYS_NO_PATHCONV=1` for commands with slash-prefixed
-Inno switches.
+check with `powershell -File`. In historical run `46793226937`, Windows job
+`143164080251` passed the Inno signature, product-version and SHA-256 checks,
+then failed during dependency checkout with a long-filename error. Commit
+`97daa6d` adds `git config --global core.longpaths true` as the first Windows
+step in `.github/actions/setup-app-build/action.yml`, before the Core and
+Flutter dependency checkouts. Preserve this checkout configuration; the fix
+is not evidence of a successful Windows package run.
+
+Before Inno installation, require all three markers: `PASS signature:`,
+`PASS product version:` and `PASS SHA-256:`. Preserve the installer's `.exe`
+source and install to the distinct `-compiler` target. Keep `ISCC.exe` on a
+Unix path for Bash, use `cygpath -w` for `/DSourceDir` and `/DOutputDir`, and
+set `MSYS_NO_PATHCONV=1` for commands with slash-prefixed Inno switches.
 
 ### Hosted regression gates
 
@@ -216,6 +243,7 @@ The OHOS job in `.github/workflows/app-packages.yml` runs
 regressions for identities, complete ABIs, ELF, member equality, regenerated
 validated `pack.info`, and HAP/HSP rejection. Feature changes run through PR
 checks; retain the `main` push trigger for exact published-source validation.
-Run `46787344986` produced candidate HAP/APP outputs but failed the package
-contract because of the partial x86_64 runtime. Package checks are not signing,
-installation or device acceptance.
+Historical run `46787344986` produced candidate HAP/APP outputs but failed
+the package contract because of the partial x86_64 runtime. The corrections
+in `84fb4a1` and `97daa6d` do not establish a new successful package run.
+Package checks are not signing, installation or device acceptance.
