@@ -124,3 +124,98 @@ and a clean APK build verifies the resulting dependency selection.
   `flutter build hap --release`. Verify fresh output archives and preserve the
   signing distinction in section 4; unsigned OHOS packaging is not a signed
   release or a device pass. Record archive hashes and measured bytes freed.
+
+## 9. WebForge rollout package contract — 2026-12-02
+
+This `qfli_web` contract records rollout commits `90f3724`, `f31781f`,
+`cfaf24b` and `cc25aaa`. Cross-app packaging remains research-only until its
+scope and contract are approved.
+
+### Manifest and identities
+
+`.github/release-artifacts.json` uses schema 1, targets `main`, and maps both
+platforms to workflow `app-packages.yml`:
+
+| Platform | Artifact | Files | Identity |
+| --- | --- | --- | --- |
+| Android | `app-package-android` | `*.apk` | applicationId `com.azurekiln.qfli.webforge` |
+| OHOS | `app-package-ohos` | `*.hap`, `*.app` | bundleName `com.azurekiln.qfli.web` |
+
+Keep the identities distinct. Android release APKs use the debug key; central
+signing owns distribution keys. This supersedes the earlier section 3 OHOS
+identity `com.azurekiln.qfli.webforge`: current OHOS HAP/APP metadata and
+`pack.info` must use `com.azurekiln.qfli.web`. Preserve old evidence as dated
+history.
+
+### OHOS outputs, ABI and verification
+
+`.github/workflows/app-packages.yml` requires empty `signingConfigs` and no
+product `signingConfig`. It builds an unsigned release HAP and APP, and locates
+exactly one fresh nonempty file of each type. Outputs come from
+`ohos/entry/build/default/outputs/default/` and
+`ohos/build/outputs/default/`; uploaded filenames are
+`qfli-webforge-<version>-ohos-arm64.hap` and
+`qfli-webforge-<version>-ohos-arm64.app`.
+
+The intended HAP runtime is arm64-v8a. The workflow restricts the runner copy
+of entry-module `abiFilters` to arm64-v8a. However, hosted run `46787344986`
+built both outputs but `assembleApp` added x86_64 `libapp.so` and
+`libflutter.so` while module native ABI remained arm64-v8a. The verifier rejects
+this partial runtime, as required. Do not count the outputs as a valid package
+set. The Flutter target property that prevents it remains under investigation;
+do not guess a workaround. Separate arm64-v8a and x86_64 native Nginx archives
+do not establish that the HAP contains two Flutter runtimes.
+
+`scripts/verify_app_package.py` requires the runtime ABI set to equal the
+requested set. Each runtime ABI must contain `libapp.so`, `libflutter.so`,
+`libqfli_nginx_napi.so`, `libqfli_web_syntax.so` and
+`libqfli_web_cdp_transport.so`. Validate every packaged `libs/**/*.so` as
+little-endian ELF64 DYN for its directory ABI. Require Nginx and QuickJS
+markers. Reject process Nginx executables. Dependency-only ABI libraries must
+still match their directory ABI. The package verifier does not check LOAD
+alignment; native OHOS CI checks 16 KiB LOAD alignment on its arm64-v8a and
+x86_64 libraries. Do not confuse those libraries with HAP runtime coverage.
+
+For an APP, require exactly one nested HAP and no HSP. Recheck the nested HAP's
+identity, members, ABI and ELF content. The verifier allows a standalone HAP
+to omit `pack.info`. The complete nested member-name set must always equal
+the standalone HAP set, including any `pack.info`. Require byte-identical payloads except regenerated
+`pack.info`. Validate outer APP and available HAP `pack.info` metadata against
+bundleName `com.azurekiln.qfli.web`, module version and the single `entry`
+module. Reject added, missing or changed payload members.
+
+### Android ABI and ELF
+
+The Android APK is `qfli-webforge-<version>-android.apk`. It targets
+`armeabi-v7a`, `arm64-v8a` and `x86_64`; require Flutter, Nginx and QuickJS
+libraries for each ABI, plus manifest, DEX and Flutter asset manifest. Verify
+Nginx and QuickJS markers per ABI. Before packaging, hosted Android CI checks
+each fresh Nginx ELF's machine, DYN type and 16 KiB LOAD alignment. The package
+verifier checks members and markers, not ELF headers of every Android library.
+
+### Apple and Windows hosted build contracts
+
+The macOS bundle scripts initialize signing arrays with mandatory
+`--force --sign <identity>` arguments, then append timestamp/runtime options
+only for non-ad-hoc identities. Keep arrays nonempty under Bash 3 with `set -u`.
+
+The Windows job verifies the pinned Inno installer and runs its PowerShell
+check with `powershell -File`. Run `46793226937`, job `143164080251` (Provision
+pinned Inno Setup compiler), succeeded; the rest of the package build was still
+running at review. Before installation, require all three markers:
+`PASS signature:`, `PASS product version:` and `PASS SHA-256:`. Preserve the
+installer's `.exe` source and install to the distinct `-compiler` target. Keep
+`ISCC.exe` on a Unix path for Bash, use `cygpath -w` for `/DSourceDir` and
+`/DOutputDir`, and set `MSYS_NO_PATHCONV=1` for commands with slash-prefixed
+Inno switches.
+
+### Hosted regression gates
+
+The OHOS job in `.github/workflows/app-packages.yml` runs
+`python3 -B scripts/ci/test_verify_app_package.py` before tool downloads. Keep
+regressions for identities, complete ABIs, ELF, member equality, regenerated
+validated `pack.info`, and HAP/HSP rejection. Feature changes run through PR
+checks; retain the `main` push trigger for exact published-source validation.
+Run `46787344986` produced candidate HAP/APP outputs but failed the package
+contract because of the partial x86_64 runtime. Package checks are not signing,
+installation or device acceptance.
