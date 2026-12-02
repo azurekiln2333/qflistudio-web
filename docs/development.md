@@ -61,7 +61,7 @@ A skipped platform is not a passed delivery gate.
 ## Implementation contracts
 
 Use these specifications for the contracts and verification commands formerly embedded in the READMEs.
-Their existing content is the source of truth; this index does not restate it.
+Their existing content is the source of truth. This index does not restate it.
 The cloud-only policy above overrides local-execution examples in historical documents.
 
 | Topic | Specification |
@@ -112,11 +112,11 @@ This map points to the source sections that contain facts outside the specificat
 | Retained source material | Exact source |
 | --- | --- |
 | Product identity, shared package and original product/profile description | [English product identity](https://github.com/azurekiln2333/qflistudio-web/blob/b705431/README.en.md#product-identity), [Simplified Chinese source](https://github.com/azurekiln2333/qflistudio-web/blob/b705431/README.md) and [Traditional Chinese source](https://github.com/azurekiln2333/qflistudio-web/blob/b705431/README.zh-Hant.md) |
-| Original feature inventory, offline/privacy boundary and system-browser limitation | [English features](https://github.com/azurekiln2333/qflistudio-web/blob/b705431/README.en.md#features) and [offline boundary](https://github.com/azurekiln2333/qflistudio-web/blob/b705431/README.en.md#offline-boundary); the two Chinese source files above retain their original wording |
+| Original feature inventory, offline/privacy boundary and system-browser limitation | [English features](https://github.com/azurekiln2333/qflistudio-web/blob/b705431/README.en.md#features) and [offline boundary](https://github.com/azurekiln2333/qflistudio-web/blob/b705431/README.en.md#offline-boundary). The two Chinese source files above retain their original wording |
 | Original directory tree and source ownership outline | [English repository layout](https://github.com/azurekiln2333/qflistudio-web/blob/b705431/README.en.md#repository-layout) |
 | Optional `.qfli/web.json` example, historical setup, dependency-network caveat and build commands | [English quick start](https://github.com/azurekiln2333/qflistudio-web/blob/b705431/README.en.md#quick-start), [Simplified Chinese source](https://github.com/azurekiln2333/qflistudio-web/blob/b705431/README.md) and [Traditional Chinese source](https://github.com/azurekiln2333/qflistudio-web/blob/b705431/README.zh-Hant.md) |
 | Original verification command order and host/device distinction | [English verification](https://github.com/azurekiln2333/qflistudio-web/blob/b705431/README.en.md#verification), plus both linked Chinese source files |
-| Original platform table, snapshot-specific host/device availability and signing notes | [English platform limits](https://github.com/azurekiln2333/qflistudio-web/blob/b705431/README.en.md#platform-limits), plus both linked Chinese source files; dated evidence is indexed above |
+| Original platform table, snapshot-specific host/device availability and signing notes | [English platform limits](https://github.com/azurekiln2333/qflistudio-web/blob/b705431/README.en.md#platform-limits), plus both linked Chinese source files. Dated evidence is indexed above |
 | License scope and third-party notices | [English license](https://github.com/azurekiln2333/qflistudio-web/blob/b705431/README.en.md#license), [Simplified Chinese source](https://github.com/azurekiln2333/qflistudio-web/blob/b705431/README.md) and [Traditional Chinese source](https://github.com/azurekiln2333/qflistudio-web/blob/b705431/README.zh-Hant.md) |
 | Earlier WebForge release-readiness and offline-IDE task context | [Store-readiness task](../.trellis/tasks/10-15-webforge-store-readiness/prd.md) and [offline-IDE task](../.trellis/tasks/10-22-standalone-offline-ide/prd.md) |
 
