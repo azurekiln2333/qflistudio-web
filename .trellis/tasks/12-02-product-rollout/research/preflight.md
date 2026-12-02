@@ -54,3 +54,34 @@ E:/MyNewProjects/Temp/qflistudio-web-readme-20261202 on
 docs/user-readmes-20261202. Pi p4 owns documentation there. Root moved the
 existing English/Chinese files with git mv before editing. After acceptance,
 detach this worktree and move it into ARecyclerBin; retain its files.
+
+## Hosted rollout evidence — 2026-12-02
+
+Commit 90f3724f412ae9bc84762ba119a9c3b45b0bcbed passed Cloud checks
+46787345013 and Native Apple build 46787345011. App packages 46787344986
+passed source policy, Flutter analysis/tests, Android, iOS, Linux and macOS.
+Windows and OHOS failed; this commit is not accepted for merge.
+
+Windows job 143145589018 verified the installer digest, then exited 127
+because its downloaded executable had disappeared. The extensionless install
+directory shared the installer's basename. MSYS resolves an implicit .exe
+suffix during removal, so cleanup deleted the installer. Commit f31781f uses
+a distinct compiler directory, checks installer existence after cleanup and
+preserves native slash arguments through MSYS_NO_PATHCONV=1. A separate
+signature/version execution review remains in progress.
+
+OHOS job 143145588860 passed the hosted verifier regression suite and built
+fresh HAP and APP files. Verification rejected an incomplete x86_64 runtime:
+libapp.so and libflutter.so were present, but the three Web bridges were
+missing. The project-level assembleApp invocation needs the same Flutter
+target properties as the preceding HAP build. Keep the exact runtime ABI
+assertion; do not remove archive members or weaken package checks.
+
+README commits are 03e3070 (English), 743029e (Simplified Chinese) and
+3adc190 (Traditional Chinese). The documentation branch's Cloud checks run
+46787339944 passed. Developer-note preservation and link review remain open.
+The icon source remains untracked and preserved.
+
+The coordinator identified the ENOBUFS/EADDRINUSE/ECONNREFUSED incident as
+local connection exhaustion from WeChat, then reported recovery. These errors
+do not trigger a model fallback. All four Pi resumed their bounded ownership.
