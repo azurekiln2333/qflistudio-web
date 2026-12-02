@@ -1,33 +1,27 @@
 # GitHub 应用安装包构建
 
-`App packages` 工作流在 GitHub 托管机上构建应用安装包。
-一次运行从同一个提交构建六个平台。
-用户可以在源码工作区之外下载安装包。
-代理从不下载安装包。
+`App packages` 工作流在 GitHub 托管机上尝试构建六个平台的迁移包。
+工作流定义不等于安装包结果。
+只有托管运行产生安装包并通过内容验证，运行才提供安装包证据。
+代理不在本地构建、测试、验证或下载安装包。
 
-原生库的单独构建见 [GitHub 原生构建](native-builds.md)。
+开发规则与历史证据见 [开发记录](development.md)。
+打包契约与 2026-12-02 的历史运行见
+[发布验证第 9 节](../.trellis/spec/backend/release-verification.md#9-webforge-rollout-package-contract--2026-12-02)。
 
-## 所有权与推送
+## 所有权与发布
 
-Codex 决定版本固定值与交付范围。
-Codex 的评审结论是本文件的依据。
-根协调者暂存、提交、拉取并触发工作流。
-实现者不暂存、不提交、不推送。
-代理从不运行 `git push`。
-交付只走门禁请求文件：
-`D:/MyNewProjects/_orchestra/push/qflistudio-web.json`。
-请求内容包含仓库名、完整提交 SHA 和 `allow` 条目。
-协调脚本推送 GitHub `main`，写出
-`push/qflistudio-web.result.json`，并经 Herdr 报告结果。
-origin 只把 push URL 收窄到 GitHub。
-源工作区保留镜像远端，镜像引用留在源 `.git` 内。
-外部备份只保存原 Git 设置。
+- 根协调者直接向 GitHub 推送功能分支并创建 PR。
+- 代码和工作流变更须在 PR 检查全部成功后合并。
+- 文档和 Trellis 记录可以直接推送 `main`。
+- 本项目不再使用旧的 D 盘门禁请求文件。
+- 根协调者负责 Git 操作、工作流触发和最终证据记录。
+- 分发签名由私有 `qflistudio-release` 仓库负责。
 
-## 不可变输入
+## 固定输入
 
-每个任务使用下列固定输入。
-不使用浮动分支。
-不使用 `latest`。
+每次打包使用相同的不可变输入。
+工作流不使用浮动分支和 `latest`。
 
 | 输入 | 固定值 |
 | --- | --- |
@@ -35,252 +29,215 @@ origin 只把 push URL 收窄到 GitHub。
 | Flutter 剥离提交 | `244a0e8abb3085e8675589b13e219af8c41cb7aa` |
 | Core 提交 | `b756b2eaf9fb941d6bdad30a7ba4262d7341e2ce` |
 
-Flutter 输入用剥离提交。
-带注释标签的对象 SHA 不是这个值。
-设置动作克隆标签后核对 `HEAD`。
-该动作还核对远端标签指向同一个提交。
-不一致时任务失败。
-Core 输入必须是完整提交 SHA。
-所有打包任务把 Core 检出到 `../qflistudio-core`。
+`setup-app-build` 会检查 Flutter 标签指向上述剥离提交。
+工作流会把 Core 检出到 `../qflistudio-core`。
 Dart 包名保持 `qfli_studio_core`。
+运行摘要会记录 Web、Core 和 Flutter 的提交值。
 
-## 安装包
+## 安装包与身份
 
-| 平台 | 安装包 | 架构 | 签名状态 |
+工作流为每个平台定义一个包作业。
+包名使用 `qfli-webforge-<版本>-<平台>[-<架构>]` 格式。
+非标签运行使用 `pubspec.yaml` 版本和提交短编号。
+标签运行使用去掉 `v` 前缀的标签名。
+
+| 平台 | 输出文件 | 架构 | 身份 | 签名状态 |
+| --- | --- | --- | --- | --- |
+| Android | `*.apk` | `arm64-v8a`、`armeabi-v7a`、`x86_64` | applicationId `com.azurekiln.qfli.webforge` | 调试密钥 |
+| OHOS | `*.hap`、`*.app` | `arm64-v8a` | bundleName `com.azurekiln.qfli.web` | 未签名 |
+| iOS | `*.ipa` | arm64 | iOS Runner | 未签名 |
+| Linux | `*.tar.gz`、`*.deb` | x86_64 | `qfli_web` | 不签名 |
+| Windows | `*.zip`、`*-setup.exe` | x86_64 | `qfli_web.exe` | 不签名 |
+| macOS | `*.dmg` | arm64 | macOS 应用 | ad-hoc，未公证 |
+
+Android 和 OHOS 使用不同身份。
+不要把 Android applicationId 写入 OHOS 配置。
+
+`.github/release-artifacts.json` 绑定当前消费者契约：
+
+| 平台 | Actions 产物 | 文件匹配 | 身份字段 |
 | --- | --- | --- | --- |
-| Android | APK | arm64-v8a、armeabi-v7a、x86_64 | 调试密钥或仓库密钥 |
-| iOS | IPA | arm64 | 未签名 |
-| OHOS | HAP | arm64 | 未签名 |
-| Linux | `tar.gz`、`deb` | x86_64 | 不签名 |
-| Windows | `zip`、安装程序 `exe` | x86_64 | 未签名 |
-| macOS | `dmg` | arm64 | ad-hoc 签名，未公证 |
+| Android | `app-package-android` | `*.apk` | `com.azurekiln.qfli.webforge` |
+| OHOS | `app-package-ohos` | `*.hap`、`*.app` | `com.azurekiln.qfli.web` |
 
-安装包文件名格式如下：
+## 触发方式
 
-```text
-qfli-webforge-<版本>-<平台>[-<架构>].<扩展名>
-```
+`app-packages.yml` 支持下列触发方式：
 
-标签运行取标签名去掉前缀 `v` 后的文本作为版本。
-其他运行取 `pubspec.yaml` 版本加提交短编号。
+- `pull_request`：为 PR 运行源码检查和六个平台包作业。
+- `push` 到 `main`：只在匹配路径变化时运行。
+- `push` 标签 `v*`：运行标签打包流程。
+- `workflow_dispatch`：在 Actions 页面手动运行。
 
-## 触发
+`main` 推送路径包含工作流、发布清单、依赖锁文件、脚本、资源、安装程序、平台目录、`lib`、`test` 和 `integration_test`。
+PR 与 `main` 推送都会先运行可复用的 `cloud-check.yml`。
+手动运行不接受自定义输入。
+固定输入写在工作流环境变量和 setup action 中。
 
-工作流有三种触发方式。
+标签运行只有在 `cloud-check` 和六个平台包作业全部成功时才会创建 GitHub Release。
+作业失败、取消或跳过时不会创建 Release。
+这条规则不把作业定义当成包结果。
 
-- 在 Actions 页面手动运行。
-- 推送 `v*` 标签。
-- 推送改动了工作流、设置动作、`pubspec`、`scripts/`、`vendor/`、`assets/`、`installer/`、任一平台目录、`lib/`、`test/` 或 `integration_test/` 的提交。
+## Actions 产物
 
-手动运行的步骤如下。
+非标签运行把已验证的包保存为 Actions 产物。
 
-1. 打开仓库的 [Actions 页面](https://github.com/azurekiln2333/qflistudio-web/actions)。
-2. 选择 `App packages`。
-3. 点击 `Run workflow`。
-4. 选择目标分支。
-5. 点击绿色的 `Run workflow` 按钮。
-
-手动运行不接受输入值。
-固定输入写在工作流的环境变量里。
-工作流合入默认分支后才显示 `Run workflow` 按钮。
-
-`cloud-check.yml` 由 pull request、分支推送和手动运行触发。
-打包任务的第一个作业调用它，作为源码与测试门禁。
-
-## 下载
-
-非标签运行把安装包保存为 Actions 产物。
-
-1. 打开对应的运行记录。
-2. 核对提交编号。
-3. 在页面底部找到 `Artifacts`。
-4. 点击所需产物。
-5. 解压下载的 ZIP。
+1. 打开对应的 Actions 运行记录。
+2. 检查运行提交和输入摘要。
+3. 在页面底部打开 `Artifacts`。
+4. 下载所需产物并解压。
 
 下载需要登录 GitHub。
-工作流保留产物 14 天。
-过期后请重跑工作流。
+产物保留 14 天。
 
 | 产物名 | 内容 |
 | --- | --- |
-| `app-package-android` | APK |
-| `app-package-ios` | IPA |
-| `app-package-ohos` | HAP |
-| `app-package-linux` | `tar.gz` 和 `deb` |
-| `app-package-windows` | `zip` 和安装程序 `exe` |
-| `app-package-macos` | `dmg` |
-| `app-build-logs-<平台>` | 构建日志 |
+| `app-package-android` | APK、SHA-256 文件和摘要 |
+| `app-package-ios` | IPA、SHA-256 文件和摘要 |
+| `app-package-ohos` | HAP、APP、SHA-256 文件和摘要 |
+| `app-package-linux` | `tar.gz`、`deb`、SHA-256 文件和摘要 |
+| `app-package-windows` | `zip`、安装程序、SHA-256 文件和摘要 |
+| `app-package-macos` | DMG、SHA-256 文件和摘要 |
+| `app-build-logs-<平台>` | 对应平台的构建日志 |
 
-每个安装包附带 `.sha256` 文件。
-该文件记录安装包的 SHA-256。
-同一产物里还有 `<平台>.summary.md`。
-该文件记录签名状态与 SHA-256。
-日志产物不含安装包。
+每个包附带同名 `.sha256` 文件。
+平台摘要记录包名、签名状态、Core 提交、Flutter 提交、原生来源和 SHA-256。
+标签 Release 还包含 `SHA256SUMS` 和签名状态表。
 
-标签运行还会发布 GitHub Release。
-Release 包含全部安装包、`SHA256SUMS` 和签名状态表。
-只有六个打包任务全部成功时才发布 Release。
-任一打包任务失败、取消或跳过时，Release 不发布。
+## 签名策略
 
-## 密钥
+迁移包不使用分发签名凭据。
+当前工作流不读取 Android 分发密钥。
+Android release 使用 Gradle debug key。
+摘要会记录 `debug key`。
 
-在仓库的 `Settings` 中打开 `Secrets and variables`。
-选择 `Actions`，然后添加下列密钥。
-全部密钥均为可选项。
+OHOS 工作流在托管机副本中清空 `signingConfigs` 和产品签名字段。
+工作流使用 `--no-codesign` 构建未签名 HAP 和 APP。
+仓库不保存签名材料。
 
-| 密钥 | 用途 |
-| --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | 发布密钥库的 Base64 文本 |
-| `ANDROID_KEYSTORE_PASSWORD` | 密钥库密码 |
-| `ANDROID_KEY_ALIAS` | 密钥别名 |
-| `ANDROID_KEY_PASSWORD` | 密钥密码 |
+未签名或调试签名只证明迁移包内容。
+它不证明商店发布、分发签名、设备安装或设备运行。
 
-HarmonyOS 命令行工具不使用密钥。
-工具压缩包的地址和哈希写在工作流里。
-细节见下文 OHOS 一节。
+## OHOS HAP 与 APP
 
-### OHOS
-
-工作流使用公开托管的命令行工具压缩包。
-该压缩包由 `ErBWs/ohos-sdk` 发布。
-版本目录是 `6.1.1.280`。
-压缩包分成两个分片。
-工作流下载两个分片后拼成一个文件。
-工作流核对拼合文件的 SHA-256 后再解压。
-哈希写在工作流的 `OHOS_TOOLS_SHA256` 里。
-
-压缩包须含 `bin/ohpm`、`tool/node/bin/node` 和
-`sdk/default/openharmony/toolchains`。
-工作流读取 `sdk/default/sdk-pkg.json` 里的 SDK API 版本。
-项目目标是 `6.1.1(24)`，对应 API 版本 24。
-API 版本不同时，任务失败。
-HAP 会记录构建它的 SDK API。
-错误的 API 不是警告项。
-缺少上述路径时，任务失败。
-
-分片下载失败时，任务失败并写出 `OHOS toolchain blocker`。
-失败的任务不产出 HAP。
-失败的任务不计入六平台交付。
-
-### Android
-
-四个 Android 密钥必须同时设置。
-只设置其中几个时，Android 任务失败。
-四个密钥都未设置时，APK 使用调试密钥。
-
-用下列命令生成 Base64 文本：
+OHOS 包作业使用固定 Flutter 输入
+`244a0e8abb3085e8675589b13e219af8c41cb7aa`。
+它使用 Flutter APP 包装命令，而不是单独运行裸 `hvigorw assembleApp`：
 
 ```text
-base64 -w0 release.jks
+flutter build app --release --target-platform ohos-arm64 --no-codesign
 ```
 
-工作流只在托管机上写入密钥库和 `android/key.properties`。
-任务结束时，工作流删除这两个文件。
-不要把密钥库或 `key.properties` 提交到仓库。
-不要在本地读取 `android/key.properties`。
-本地与代理都不做签名构建。
+工作流同时传入一个 `--dart-define`。
+Flutter wrapper 把目标平台和 BuildInfo 参数传给 Hvigor。
+`--target-platform ohos-arm64` 让 Flutter 运行时只使用 arm64。
+工作流把 entry 模块的 `abiFilters` 临时改为 `arm64-v8a`。
+仓库中的构建配置不被改写。
 
-## 未签名产物策略
+工作流要求本次运行产生一个新的非空 HAP 和一个新的非空 APP：
 
-迁移阶段的安装包不要求签名凭据。
-缺少签名凭据不阻塞迁移安装包。
+```text
+ohos/entry/build/default/outputs/default/*-unsigned.hap
+ohos/build/outputs/default/*.app
+```
 
-- Android 可以用调试密钥打包。摘要必须写明调试密钥。
-- iOS 可以打未签名的 IPA。摘要必须写明未签名。
-- OHOS 可以打未签名的 HAP。摘要必须写明未签名。
-- Linux 和 Windows 不打签名。macOS 只有 ad-hoc 签名。
+工作流把它们重命名为：
 
-分发签名、描述文件、公证、商店上传与设备验收属于后续发布准备工作。
-工作流不读取、不恢复、不迁移任何本地签名备份。
-仓库中的签名项保持清空。
-未来的云端签名材料只来自 Actions 密钥。
+```text
+qfli-webforge-<版本>-ohos-arm64.hap
+qfli-webforge-<版本>-ohos-arm64.app
+```
 
-## 限制
+包验证器要求下列内容：
 
-工作流不只核对内容。
-它核对安装包、安装程序和磁盘镜象三层。
-Windows 安装程序静默安装，逐文件比对载荷哈希，然后卸载。
-`deb` 解包后比对完整载荷、桌面入口和启动器。
-`dmg` 挂载后核对镜像中的应用。
-此项是预期契约，尚待托管运行证据。
-Android 任务运行 `apksigner verify --print-certs`。
-macOS 任务运行 `codesign --verify` 并核对 ad-hoc 标记。
-工作流不接管设备的安装过程。
-工作流不在设备或模拟器上运行应用。
-构建成功不代表设备运行通过。
-作业定义不等于安装包。
-六个作业定义不证明六个平台的安装包都产出。
-跳过或失败的平台必须单列为阻塞项。
+- HAP 只有请求的 arm64 运行时 ABI。
+- 每个运行时 ABI 含 `libapp.so`、`libflutter.so`、`libqfli_nginx_napi.so`、`libqfli_web_syntax.so` 和 `libqfli_web_cdp_transport.so`。
+- 每个 `libs/**/*.so` 是匹配目录 ABI 的小端 ELF64 DYN。
+- Nginx 和 QuickJS 内容标记存在。
+- HAP 不含进程式 Nginx 二进制文件。
+- APP 恰好含一个嵌套 HAP，且不含 HSP。
+- APP 的嵌套 HAP 与独立 HAP 的载荷成员相同。
 
-### Android
+验证还会检查 `module.json`、`pack.info`、版本和 bundleName。
+完整成员、ABI、ELF、APP 嵌套成员和历史失败运行见
+[发布验证第 9 节](../.trellis/spec/backend/release-verification.md#9-webforge-rollout-package-contract--2026-12-02)。
 
-调试密钥 APK 只用于验证。
-调试密钥 APK 不能上架应用商店。
-每台托管机的调试密钥不同。
-调试密钥 APK 不能覆盖安装另一次运行的 APK。
-请先卸载旧版本。
-运行摘要按 APK 的实际证书报告签名状态。
+OHOS 工具链下载失败时，作业报告 `OHOS toolchain blocker` 并失败。
+失败作业不产出可交付 HAP 或 APP。
+跳过作业不计入六平台交付。
 
-### iOS
+## Android APK
 
-IPA 未签名。
-未签名的 IPA 不能直接安装到设备。
-请用自己的证书和描述文件重新签名。
-工作流不上传 TestFlight 或 App Store。
-IPA 只含真机 ARM64 程序。
-它不能用于模拟器。
+Android 作业为三个 ABI 构建 release APK：
 
-### OHOS
+```text
+flutter build apk --release --target-platform android-arm,android-arm64,android-x64
+```
 
-HAP 未签名。
-设备拒绝安装未签名的 HAP。
-安装前须用绑定 `com.azurekiln.qfli.webforge` 的证书和描述文件签名。
-HAP 的 Flutter 部分只含 arm64 架构。
-工作流在托管机上改写 `build-profile.json5` 副本的签名项。
-仓库中的 `ohos/build-profile.json5` 保持不变。
-`--no-codesign` 让工具跳过签名项核对。
-`flutter build hap` 非零退出即任务失败。
-本次运行已产出 HAP 也不例外。
-旧运行的 HAP 不能顶替本次构建。
-没有新 HAP 时，任务失败。
+工作流在托管机上为三个 ABI 构建 Nginx。
+Gradle 构建 QuickJS 语法桥。
+`apksigner verify --print-certs` 必须报告 Android Debug 证书。
+包验证器还要求每个 ABI 的 Flutter、Nginx 和 QuickJS 成员。
 
-### Linux
+这个 APK 只能作为迁移验证包。
+分发前必须由中心签名仓库重新签名。
 
-`tar.gz` 含 x86_64 的应用目录。
-解压后运行其中的 `qfli_web`。
-`deb` 从同一个已核对的目录组装。
-`deb` 的依赖是 `libgtk-3-0` 或 `libgtk-3-0t64`，以及 `liblzma5`。
-工作流不发布 `rpm`、AppImage 或 Flatpak。
-工作流在 Ubuntu 24.04 上构建。
-应用在更旧的发行版上可能无法运行。
+## Linux 包
 
-### Windows
+Linux 作业在 Ubuntu 24.04 上构建 x86_64 包。
+工作流安装 `libgtk-3-dev`、`liblzma-dev` 和 `libsecret-1-dev`。
 
-`zip` 含 x86_64 的 Release 目录。
-解压后运行其中的 `qfli_web.exe`。
-安装程序由官方 Inno Setup 6.7.4 编译。
-工作流从官方发布地址下载安装程序，而不是用托管机预装版本。
-工作流先核对发布包公布的 SHA-256，再核对 Authenticode 签名与签名者。
-两项核对通过后才安装编译器并开始编译。
-核对失败或缺少编译器时任务失败，不发布未说明的 EXE。
-工作流静默安装安装程序，逐文件比对载荷哈希，然后卸载。
-程序没有 Authenticode 签名。
-Windows 可能在首次运行时显示安全提示。
+Debian 包声明下列运行依赖：
 
-### macOS
+```text
+libgtk-3-0t64 | libgtk-3-0
+liblzma5
+libsecret-1-0
+```
 
-`dmg` 中的应用只含 arm64 架构。
-它不能在 Intel Mac 上运行。
+`tar.gz` 包含可运行的 `qfli_web` 和 Nginx 预览服务。
+`deb` 复制同一应用目录，并提供启动器和桌面入口。
+工作流不发布 RPM、AppImage 或 Flatpak。
+
+## Windows 包
+
+Windows 作业先准备固定版本的 Inno Setup 编译器。
+工作流运行下列门禁：
+
+1. 下载官方 Inno Setup `6.7.4` 安装程序。
+2. 检查发布文件 SHA-256。
+3. 检查 Authenticode 签名和签名者 `Pyrsys B.V.`。
+4. 检查产品版本。
+5. 要求三个 `PASS` 标记全部存在。
+
+门禁通过后，工作流安装编译器并记录 `ISCC.exe` 路径。
+门禁失败或缺少编译器时，作业失败。
+
+Windows setup action 会启用 `git config --global core.longpaths true`。
+工作流使用 `cygpath` 转换 Inno 路径。
+带斜杠参数的命令使用 `MSYS_NO_PATHCONV=1`。
+
+工作流运行 `flutter build windows --release`。
+它上传 ZIP 和未签名的 `*-setup.exe`。
+验证器会静默安装安装程序。
+验证器会逐文件比对安装载荷。
+验证器会静默卸载安装程序。
+
+## 其他平台
+
+iOS 作业使用 `flutter build ios --release --no-codesign`。
+它上传未签名 arm64 IPA。
+
+macOS 作业构建 arm64 应用并创建 DMG。
 应用使用 ad-hoc 签名。
-应用未经 Apple 公证。
-Gatekeeper 可能阻止首次打开。
-请在系统设置的“隐私与安全性”中允许打开。
+应用未经公证。
 
-## 运行摘要
+## 证据边界
 
-设置动作记录本次运行的固定输入。
-记录内容含仓库提交、Core 标签与提交、Flutter 标签与提交、Dart SDK 和版本标签。
-每个已产出的安装包写入一行摘要。
-该行列出平台、包名、签名状态、Core 提交、Flutter 提交、原生来源和 SHA-256。
-请用摘要核对安装包的来源。
-旧运行记录不证明后续源码版本通过。
+`scripts/verify_app_package.py` 只验证包内容、成员、身份、原生库和 SHA-256 值。
+Linux Debian 和 Windows 的包验证还会在托管机上比对载荷。
+这些检查不验证设备安装、设备运行、商店接收或分发签名。
+
+根协调者必须记录运行 URL、Web SHA、Core SHA、Flutter SHA、作业结论、实际包名、签名状态和 SHA-256。
+历史运行保留在 [开发记录](development.md) 和 [发布验证第 9 节](../.trellis/spec/backend/release-verification.md#9-webforge-rollout-package-contract--2026-12-02)。
+历史失败运行不能证明当前提交成功。

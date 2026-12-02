@@ -1,14 +1,16 @@
 name: App packages
 
 on:
+  pull_request:
   workflow_dispatch: {}
   push:
     branches:
-      - '**'
+      - main
     tags:
       - v*
     paths:
       - .github/workflows/app-packages.yml
+      - .github/release-artifacts.json
       - .github/workflows/cloud-check.yml
       - .github/actions/setup-app-build/action.yml
       - pubspec.yaml
@@ -157,45 +159,6 @@ jobs:
           build-native: 'false'
           precache: --android
 
-      - name: Configure optional release keystore
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          present=0
-          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
-            if [[ -n "${!name}" ]]; then present=$((present + 1)); fi
-          done
-          if [[ "$present" == 0 ]]; then
-            echo "::notice title=Android signing::No release keystore secrets. The APK keeps the debug key."
-            exit 0
-          fi
-          if [[ "$present" != 4 ]]; then
-            echo "::error title=Android signing::Set all four ANDROID_* keystore secrets, or none."
-            exit 1
-          fi
-          # The keystore and key.properties exist on this runner only.
-          keystore="$RUNNER_TEMP/qfli-release.jks"
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
-          test -s "$keystore"
-          python3 - "$keystore" <<'PY'
-          import os, sys
-          from pathlib import Path
-
-          def escape(value):
-              return value.replace('\\', '\\\\').replace('\n', '\\n')
-
-          lines = [
-              f"storeFile={escape(sys.argv[1])}",
-              f"storePassword={escape(os.environ['ANDROID_KEYSTORE_PASSWORD'])}",
-              f"keyAlias={escape(os.environ['ANDROID_KEY_ALIAS'])}",
-              f"keyPassword={escape(os.environ['ANDROID_KEY_PASSWORD'])}",
-          ]
-          Path('android/key.properties').write_text('\n'.join(lines) + '\n', encoding='utf8')
-          PY
-
       - name: Build release APK
         run: |
           set -o pipefail
@@ -211,22 +174,16 @@ jobs:
           set -o pipefail
           package="build/ci/packages/qfli-webforge-$QFLI_PACKAGE_VERSION-android.apk"
           cp build/app/outputs/flutter-apk/app-release.apk "$package"
-          # Report the certificate that really signed the APK.
+          # This repository produces debug-signed release APKs only.
+          # Distribution keys belong to qflistudio-release.
           apksigner="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)"
           "$apksigner" verify --print-certs "$package" | tee build/ci/logs/android-signature.log
-          if grep -q 'CN=Android Debug' build/ci/logs/android-signature.log; then
-            signing='debug key (validation build, not store-ready)'
-          else
-            signing='release keystore from repository secrets'
-          fi
+          grep -q 'CN=Android Debug' build/ci/logs/android-signature.log
+          signing='debug key (release APK for central distribution signing)'
           python3 scripts/verify_app_package.py --platform android --package "$package" \
             --abi arm64-v8a --abi armeabi-v7a --abi x86_64 \
             --signing "$signing" \
             --native-provenance 'source-built in this run: scripts/build_nginx_android.sh for all three ABIs, Gradle externalNativeBuild for QuickJS'
-
-      - name: Remove signing files from the runner
-        if: always()
-        run: rm -f android/key.properties "$RUNNER_TEMP/qfli-release.jks"
 
       - name: Upload APK
         uses: actions/upload-artifact@v7.0.2
@@ -260,7 +217,7 @@ jobs:
           mkdir -p build/ci/logs build/ci/packages
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
-            clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+            clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libsecret-1-dev
 
       - name: Set up application build
         uses: ./.github/actions/setup-app-build
@@ -331,7 +288,7 @@ jobs:
             echo 'Homepage: https://github.com/azurekiln2333/qflistudio-web'
             echo 'Section: devel'
             echo 'Priority: optional'
-            echo 'Depends: libgtk-3-0t64 | libgtk-3-0, liblzma5'
+            echo 'Depends: libgtk-3-0t64 | libgtk-3-0, liblzma5, libsecret-1-0'
             echo "Installed-Size: $installed_kb"
             echo 'Description: QFLIWebForge offline web IDE'
             echo ' QFLIWebForge edits and previews web projects offline.'
@@ -387,10 +344,8 @@ jobs:
             "$INNOSETUP_URL" --output "$installer"
           printf '%s  %s\n' "$INNOSETUP_SHA256" "$installer" | sha256sum --check \
             2>&1 | tee build/ci/logs/windows-innosetup-hash.log
-          INNOSETUP_INSTALLER="$installer" INNOSETUP_EXPECTED_SIGNER="$INNOSETUP_SIGNER" \
-            INNOSETUP_VERSION="$INNOSETUP_VERSION" \
-            powershell -NoProfile -NonInteractive -Command - <<'POWERSHELL' \
-            2>&1 | tee build/ci/logs/windows-innosetup-signature.log
+          signature_script="$RUNNER_TEMP/verify-innosetup.ps1"
+          cat > "$signature_script" <<'POWERSHELL'
           $ErrorActionPreference = 'Stop'
           $path = $env:INNOSETUP_INSTALLER
           $expected = $env:INNOSETUP_EXPECTED_SIGNER
@@ -426,14 +381,23 @@ jobs:
           "PASS product version: $observed (pinned $($env:INNOSETUP_VERSION))"
           "PASS SHA-256: $((Get-FileHash -Algorithm SHA256 -Path $path).Hash.ToLowerInvariant())"
           POWERSHELL
-          # Install into a runner-local directory so the compiler path is fixed.
-          target="$RUNNER_TEMP/innosetup-$INNOSETUP_VERSION"
+          INNOSETUP_INSTALLER="$installer" INNOSETUP_EXPECTED_SIGNER="$INNOSETUP_SIGNER" \
+            INNOSETUP_VERSION="$INNOSETUP_VERSION" \
+            powershell -NoProfile -NonInteractive \
+              -File "$(cygpath -w "$signature_script")" \
+              2>&1 | tee build/ci/logs/windows-innosetup-signature.log
+          grep -Fq 'PASS signature:' build/ci/logs/windows-innosetup-signature.log
+          grep -Fq 'PASS product version:' build/ci/logs/windows-innosetup-signature.log
+          grep -Fq 'PASS SHA-256:' build/ci/logs/windows-innosetup-signature.log
+          # Keep a distinct basename: MSYS cleanup can resolve an implicit .exe suffix.
+          target="$RUNNER_TEMP/innosetup-$INNOSETUP_VERSION-compiler"
           rm -rf "$target"
-          "$(cygpath -w "$installer")" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- \
+          test -s "$installer"
+          MSYS_NO_PATHCONV=1 "$(cygpath -u "$installer")" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- \
             /NOICONS "/DIR=$(cygpath -w "$target")" \
             2>&1 | tee build/ci/logs/windows-innosetup-install.log
           test -f "$target/ISCC.exe"
-          printf 'QFLI_ISCC=%s\n' "$(cygpath -w "$target/ISCC.exe")" >> "$GITHUB_ENV"
+          printf 'QFLI_ISCC=%s\n' "$(cygpath -u "$target/ISCC.exe")" >> "$GITHUB_ENV"
           rm -f "$installer"
 
       - name: Set up application build
@@ -445,6 +409,9 @@ jobs:
           core-ref: ${{ env.QFLI_CORE_REF }}
           build-native: 'false'
           precache: --windows
+
+      - name: Check Windows installer wait and cleanup regressions
+        run: python -B scripts/ci/test_verify_app_package.py WindowsInstallerCleanupTests
 
       - name: Build release directory with a GNU-target QuickJS compiler
         run: |
@@ -531,7 +498,7 @@ jobs:
           print(archive)
           PY
           # Inno Setup writes qfli-webforge-<version>-windows-x86_64-setup.exe.
-          "$QFLI_ISCC" /Qp \
+          MSYS_NO_PATHCONV=1 "$QFLI_ISCC" /Qp \
             /DSourceDir="$(cygpath -w "$stage/$name")" \
             /DOutputDir="$(cygpath -w "$PWD/build/ci/packages")" \
             /DAppVersion="$QFLI_PACKAGE_VERSION" \
@@ -747,13 +714,16 @@ jobs:
           retention-days: 14
 
   ohos:
-    name: OHOS arm64 unsigned HAP
+    name: OHOS arm64 unsigned HAP and APP
     needs: cloud-check
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - name: Check out source
         uses: actions/checkout@v7.0.1
+
+      - name: Check OHOS package verification regressions
+        run: python3 -B scripts/ci/test_verify_app_package.py
 
       - name: Download the public HarmonyOS command-line tools and record the archive hash
         run: |
@@ -912,7 +882,7 @@ jobs:
         run: |
           # ohos/entry/build-profile.json5 lists arm64-v8a and x86_64, because
           # the module is also used for local dual-ABI native builds. This job
-          # runs `flutter build hap --target-platform ohos-arm64`, which builds
+          # runs `flutter build app --target-platform ohos-arm64`, which builds
           # one Flutter engine ABI, so leaving x86_64 in the module would add a
           # native-only x86_64 payload with no engine behind it. Rewrite the
           # runner's copy to arm64-v8a only. Only the entry module's native
@@ -940,31 +910,62 @@ jobs:
           print(f"Entry module abiFilters: {before} -> {options['abiFilters']}")
           PY
 
-      - name: Build unsigned release HAP
+      - name: Build unsigned release HAP and APP
         run: |
           set -o pipefail
-          output=ohos/entry/build/default/outputs/default
-          rm -rf "$output"
-          # --no-codesign makes the tool skip its signing-config check and look
-          # for entry-default-unsigned.hap. A non-zero exit is a failure: a
-          # leftover HAP from an earlier run cannot stand in for this build.
-          flutter build hap --release --no-codesign --target-platform ohos-arm64 \
-            2>&1 | tee build/ci/logs/ohos-build.log
-          hap="$(find "$output" -maxdepth 1 -type f -name '*-unsigned.hap' | head -n 1)"
-          test -n "$hap"
-          echo "QFLI_OHOS_HAP=$hap" >> "$GITHUB_ENV"
-          ls -l "$output"
+          # Retain outputs and require files newer than this build marker.
+          touch "$RUNNER_TEMP/ohos-package-start"
+          # The pinned Flutter APP command builds the entry HAP and passes
+          # TARGET_PLATFORM and BuildInfo properties to Hvigor. A bare second
+          # assembleApp defaults back to arm64+x64 and changes the HAP payload.
+          # --no-codesign keeps the project-level APP and entry HAP unsigned.
+          flutter build app --release --target-platform ohos-arm64 --no-codesign \
+            --dart-define="QFLI_GITHUB_CLIENT_ID=${QFLI_GITHUB_CLIENT_ID:-}" \
+            2>&1 | tee build/ci/logs/ohos-app-build.log
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import sys
 
-      - name: Verify and stage unsigned HAP
+          sys.path.insert(0, "scripts")
+          from prepare_ohos_ci_profile import json5_to_json
+
+          profile = json.loads(json5_to_json(Path("ohos/build-profile.json5").read_text()))
+          if profile["app"]["signingConfigs"] != [] or any(
+              "signingConfig" in product for product in profile["app"]["products"]
+          ):
+              raise SystemExit("OHOS signing configuration must stay empty")
+          started = Path(os.environ["RUNNER_TEMP"], "ohos-package-start").stat().st_mtime_ns
+          outputs = {
+              "QFLI_OHOS_HAP": (Path("ohos/entry/build/default/outputs/default"), "*-unsigned.hap"),
+              "QFLI_OHOS_APP": (Path("ohos/build/outputs/default"), "*.app"),
+          }
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf8") as env:
+              for key, (directory, pattern) in outputs.items():
+                  matches = sorted(directory.glob(pattern))
+                  if len(matches) != 1:
+                      raise SystemExit(f"Expected exactly one {pattern} in {directory}: {matches}")
+                  package = matches[0]
+                  if package.stat().st_size == 0 or package.stat().st_mtime_ns < started:
+                      raise SystemExit(f"Empty or stale OHOS package: {package}")
+                  print(f"{key}={package}", file=env)
+                  print(f"Fresh OHOS package: {package} ({package.stat().st_size} bytes)")
+          PY
+
+      - name: Verify and stage unsigned HAP and APP
         run: |
-          package="build/ci/packages/qfli-webforge-$QFLI_PACKAGE_VERSION-ohos-arm64.hap"
-          cp "$QFLI_OHOS_HAP" "$package"
+          set -o pipefail
+          name="build/ci/packages/qfli-webforge-$QFLI_PACKAGE_VERSION-ohos-arm64"
+          cp "$QFLI_OHOS_HAP" "$name.hap"
+          cp "$QFLI_OHOS_APP" "$name.app"
           python3 scripts/verify_app_package.py --platform ohos --abi arm64-v8a \
-            --package "$package" \
-            --signing "unsigned (installation fails until signed; SDK API $QFLI_OHOS_SDK_API)" \
-            --native-provenance 'source-built in this run: scripts/build_nginx_embedded.sh replaces the tracked archive, Hvigor CMake builds NAPI, CDP and QuickJS'
+            --package "$name.hap" --app "$name.app" \
+            --signing "unsigned HAP and APP for central signing (SDK API $QFLI_OHOS_SDK_API)" \
+            --native-provenance 'source-built in this run: scripts/build_nginx_embedded.sh replaces the tracked archive, Hvigor CMake builds NAPI, CDP and QuickJS' \
+            2>&1 | tee build/ci/logs/ohos-verify.log
 
-      - name: Upload HAP
+      - name: Upload HAP and APP
         uses: actions/upload-artifact@v7.0.2
         with:
           name: app-package-ohos
@@ -985,8 +986,8 @@ jobs:
   release:
     name: Publish GitHub Release
     needs: [cloud-check, android, linux, windows, macos, ios, ohos]
-    # Tag runs only. All six package jobs are required, so a missing HAP stops
-    # the release instead of publishing a partial one.
+    # Tag runs only. All six package jobs are required, so a missing HAP or APP
+    # stops the release instead of publishing a partial one.
     if: >-
       ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v')
       && !contains(needs.*.result, 'failure')

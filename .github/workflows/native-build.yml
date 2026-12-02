@@ -3,6 +3,8 @@ name: Native build
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
     paths:
       - .github/workflows/native-build.yml
       - scripts/build_nginx_*.sh
@@ -30,6 +32,10 @@ on:
       - vendor/quickjs/**
       - ohos/entry/src/main/cpp/**
       - test/native/**
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read

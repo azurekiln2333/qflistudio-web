@@ -197,7 +197,10 @@ def check_chinese(base: str, changed: set[str], added: set[str], errors: list[st
     count = 0
     for path in sorted(changed):
         # Product docs only: never rewrite AGENTS, user rules or task evidence.
-        product_doc = path.startswith("docs/") or ("/" not in path and path.startswith("README"))
+        # The default README is English. Chinese READMEs live under docs/.
+        product_doc = path.startswith("docs/") or (
+            "/" not in path and path.startswith("README") and path != "README.md"
+        )
         if not product_doc or not path.endswith(".md"):
             continue
         current = blob("HEAD", path).decode("utf-8-sig")

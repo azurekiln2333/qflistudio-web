@@ -11,8 +11,8 @@ install -m 755 "$DERIVED_FILE_DIR/nginx/nginx" "$executable"
 install -m 644 "$root/vendor/nginx/LICENSE" "$bundle/Resources/nginx/LICENSE"
 identity="${EXPANDED_CODE_SIGN_IDENTITY:--}"
 if [[ -z "$identity" ]]; then identity=-; fi
-sign_options=()
+sign_options=(--force --sign "$identity")
 if [[ "$identity" != - ]]; then sign_options+=(--timestamp --options runtime); fi
-codesign --force --sign "$identity" "${sign_options[@]}" \
+codesign "${sign_options[@]}" \
   --entitlements "$root/macos/Runner/Nginx.entitlements" "$executable"
 lipo "$executable" -verify_arch ${ARCHS:-$(uname -m)}

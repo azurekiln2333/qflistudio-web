@@ -204,6 +204,13 @@ Initial coordinated writer: SQL coordinator, Herdr w62:p1, 2026-11-26.
 
 ## 协作规则（用户 2026-12-02 批准）
 
+2026-12-02 发布决定覆盖历史 Gate-only pushes 规则。
+主 agent 直接向 GitHub 推送分支并创建 PR。
+PR 的全部 CI 成功后才能合入 main。
+纯文档和 Trellis 记录可以直接推送 main。
+旧 D 盘 gate 不用于新任务。
+合入后按本节回收 worktree 并删除分支。
+
 - 回答先给结论，再给证据（file:line、命令输出、SHA、run ID）。不写防御性、含糊的话。真不知道的事只说一句，并写明用什么检查解决。
 - 界面文案直接陈述事实和数据范围，例如"统计从 {date} 开始"。不写"可能未包含……"这类提醒。
 - 每完成一处改动就提交。提交信息用 Conventional Commits，英文祈使句。不加 AI 署名。
@@ -218,3 +225,5 @@ Initial coordinated writer: SQL coordinator, Herdr w62:p1, 2026-11-26.
 - 只保留 `main` 一个分支。分支合入 main 后，删除本地分支和远端分支，把对应的 worktree 移到 `E:\MyNewProjects\Temp\ARecyclerBin\`。
 - CI 状态用 gh 读：`gh run list --branch main`。main 最新提交的全部工作流都要是 success。
 - 在 Git Bash 里用 herdr 发 `/new`、`/model`、`/thinking` 这类斜杠命令时，先设 `MSYS_NO_PATHCONV=1`，或改用 PowerShell。否则 Git Bash 会把 `/new` 改写成 `D:/ProgramFiles/Git/new`。
+- README 只写给用户：英文 README.md，简繁中文放 docs/。构建、测试、CI、签名和验收记录写进 docs/development.md。
+- Pi 遇到并发限制时，先用 `/new` 重派。重派 3 次仍失败，切到 `newapi/deepseek-v4.1-flash` 后重派。新任务先切回 `newapi/gpt-6.1-sol`。

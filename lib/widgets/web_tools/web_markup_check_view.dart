@@ -81,7 +81,7 @@ class _WebMarkupCheckInlineViewState extends State<WebMarkupCheckInlineView> {
           decoration: InputDecoration(
             labelText: _html ? 'HTML 片段' : 'CSS 片段',
             helperText: _html
-                ? '标签配对 + 可访问性基础检查（不是完整 HTML 校验器）'
+                ? '检查范围：标签配对与可访问性基础项'
                 : '括号、注释、字符串与声明检查',
             border: const OutlineInputBorder(),
           ),

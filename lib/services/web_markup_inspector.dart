@@ -765,7 +765,7 @@ abstract final class WebMarkupInspector {
       scanFindings.add(
         WebFinding(
           code: 'base-reference',
-          message: '文档含 <base href>，相对引用可能受其影响；请在预览中确认解析结果',
+          message: '静态检查未应用 <base href>。请在预览中检查引用解析结果。',
           location: index.locate(bases.first.start),
         ),
       );

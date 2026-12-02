@@ -3,6 +3,8 @@ name: Native Apple build
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
     paths:
       - .github/workflows/native-apple-build.yml
       - scripts/build_nginx_desktop.sh
@@ -28,6 +30,10 @@ on:
       - native/**
       - vendor/nginx/**
       - vendor/quickjs/**
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
