@@ -236,6 +236,23 @@ source and install to the distinct `-compiler` target. Keep `ISCC.exe` on a
 Unix path for Bash, use `cygpath -w` for `/DSourceDir` and `/DOutputDir`, and
 set `MSYS_NO_PATHCONV=1` for commands with slash-prefixed Inno switches.
 
+Historical run `46810573308`, Windows job `143229595648`, matched all 47
+installed payload files to the built tree and observed exit 0 from the original
+Inno uninstaller, but log cleanup failed with `WinError 32` while its TEMP
+clone still held the log. Commit `6e1c924` makes
+`scripts/verify_app_package.py` wait for the owned uninstaller process tree
+through `Start-Process -Wait -PassThru -WindowStyle Hidden`, requires a
+nonnull exit code of zero, and limits the wrapper to 300 seconds. Strict
+cleanup shares one 30-second budget across the owned temporary directory,
+installer log, uninstaller log and wait script. Retry only Windows sharing or
+lock violations 32 and 33, attempt every owned path, and preserve any primary
+verification error when reporting cleanup failures. Emit the uninstaller
+`PASS` only after verification and cleanup succeed. Keep all payload equality
+and uninstall assertions. The same run's Android, iOS, Linux, macOS and OHOS
+package jobs succeeded, including both unsigned OHOS HAP and APP. Hosted
+regression evidence from p5 remains pending; `6e1c924` does not establish a
+new Windows package pass.
+
 ### Hosted regression gates
 
 The OHOS job in `.github/workflows/app-packages.yml` runs
