@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Hosted regression checks for OHOS release-package validation."""
+"""Hosted regression checks for release-package verification."""
 
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 import io
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -57,6 +59,169 @@ def zip_bytes(members):
         for name, data in members.items():
             archive.writestr(name, data)
     return target.getvalue()
+
+
+class WindowsInstallerCleanupTests(unittest.TestCase):
+    def test_cleanup_retries_winerror_32_and_33(self):
+        clock = [0.0]
+        observed = []
+        sleeps = []
+
+        def operation():
+            if len(observed) < 2:
+                number = (32, 33)[len(observed)]
+                observed.append(number)
+                error = OSError(f"sharing violation {number}")
+                error.winerror = number
+                raise error
+            return "removed"
+
+        def sleep(seconds):
+            sleeps.append(seconds)
+            clock[0] += seconds
+
+        with mock.patch.object(package.time, "monotonic", side_effect=lambda: clock[0]), \
+             mock.patch.object(package.time, "sleep", side_effect=sleep):
+            self.assertEqual(package.retry_windows_cleanup(operation, timeout=1.0), "removed")
+
+        self.assertEqual(observed, [32, 33])
+        self.assertEqual(len(sleeps), 2)
+        self.assertTrue(all(0 < seconds <= 0.25 for seconds in sleeps))
+
+    def test_cleanup_does_not_retry_permanent_os_error(self):
+        error = OSError("access denied")
+        error.winerror = 5
+        operation = mock.Mock(side_effect=error)
+        with mock.patch.object(package.time, "sleep") as sleep:
+            with self.assertRaises(OSError) as raised:
+                package.retry_windows_cleanup(operation, timeout=1.0)
+
+        self.assertIs(raised.exception, error)
+        operation.assert_called_once_with()
+        sleep.assert_not_called()
+
+    def test_cleanup_deadline_raises_last_sharing_violation(self):
+        clock = [0.0]
+        errors = []
+
+        def operation():
+            error = OSError("sharing violation")
+            error.winerror = 32
+            errors.append(error)
+            raise error
+
+        def sleep(seconds):
+            self.assertGreater(seconds, 0)
+            self.assertLessEqual(seconds, 0.25)
+            clock[0] += seconds
+
+        with mock.patch.object(package.time, "monotonic", side_effect=lambda: clock[0]), \
+             mock.patch.object(package.time, "sleep", side_effect=sleep):
+            with self.assertRaises(OSError) as raised:
+                package.retry_windows_cleanup(operation, timeout=0.5)
+
+        self.assertEqual(len(errors), 2)
+        self.assertIs(raised.exception, errors[-1])
+
+    def test_cleanup_failure_fails_closed_on_success_path(self):
+        destination = Path("owned-install-tree")
+        transient_logs = [Path("install.log"), Path("uninstall.log")]
+        cleanup_error = OSError("cleanup denied")
+        attempted = []
+
+        def cleanup_operation(operation, *args, **kwargs):
+            return operation()
+
+        def fail_tree_removal(path):
+            attempted.append(path)
+            raise cleanup_error
+
+        def unlink(path, *args, **kwargs):
+            attempted.append(path)
+
+        with mock.patch.object(package, "retry_windows_cleanup",
+                               side_effect=cleanup_operation), \
+             mock.patch.object(package.shutil, "rmtree", side_effect=fail_tree_removal), \
+             mock.patch.object(Path, "unlink", autospec=True, side_effect=unlink):
+            with self.assertRaisesRegex(package.PackageError, "cleanup denied"):
+                package.cleanup_windows_installer(destination, transient_logs)
+
+        self.assertCountEqual(attempted, [destination, *transient_logs])
+
+    def test_cleanup_diagnostic_preserves_primary_verification_failure(self):
+        destination = Path("owned-install-tree")
+        transient_logs = [Path("install.log"), Path("uninstall.log")]
+        original = package.PackageError("installer payload verification failed")
+        cleanup_error = OSError("transient log is still in use")
+        attempted = []
+        diagnostics = io.StringIO()
+
+        def cleanup_operation(operation, *args, **kwargs):
+            return operation()
+
+        def fail_tree_removal(path):
+            attempted.append(path)
+            raise cleanup_error
+
+        def unlink(path, *args, **kwargs):
+            attempted.append(path)
+            raise cleanup_error
+
+        with mock.patch.object(package, "retry_windows_cleanup",
+                               side_effect=cleanup_operation), \
+             mock.patch.object(package.shutil, "rmtree", side_effect=fail_tree_removal), \
+             mock.patch.object(Path, "unlink", autospec=True, side_effect=unlink), \
+             redirect_stderr(diagnostics):
+            with self.assertRaises(package.PackageError) as raised:
+                try:
+                    raise original
+                except package.PackageError as error:
+                    package.cleanup_windows_installer(
+                        destination, transient_logs, original_error=error)
+                    raise
+
+        self.assertIs(raised.exception, original)
+        self.assertCountEqual(attempted, [destination, *transient_logs])
+        self.assertIn(str(cleanup_error), diagnostics.getvalue())
+        self.assertNotIn("PASS", diagnostics.getvalue())
+
+    @unittest.skipUnless(sys.platform == "win32", "requires Windows process-tree semantics")
+    def test_wrapper_waits_for_child_that_outlives_uninstaller_parent(self):
+        with tempfile.TemporaryDirectory(prefix="qfli-windows-wait-") as directory:
+            root = Path(directory) / "paths with spaces"
+            root.mkdir()
+            script = root / "uninstaller-wrapper.ps1"
+            marker = root / "descendant-finished.txt"
+            started = root / "descendant-started.txt"
+            child_code = (
+                "import pathlib,sys,time\n"
+                "pathlib.Path(sys.argv[2]).write_text('started', encoding='utf-8')\n"
+                "time.sleep(2.5)\n"
+                "pathlib.Path(sys.argv[1]).write_text('complete', encoding='utf-8')\n"
+            )
+            parent_code = (
+                "import pathlib,subprocess,sys,time\n"
+                "child = subprocess.Popen([sys.executable,'-c',sys.argv[1],"
+                "sys.argv[2],sys.argv[3]], stdin=subprocess.DEVNULL,"
+                "stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,"
+                "close_fds=True, creationflags=subprocess.CREATE_NO_WINDOW)\n"
+                "deadline = time.monotonic() + 10\n"
+                "started = pathlib.Path(sys.argv[3])\n"
+                "while not started.exists():\n"
+                "    if child.poll() is not None or time.monotonic() >= deadline:\n"
+                "        sys.exit(27)\n"
+                "    time.sleep(0.01)\n"
+            )
+            command = [sys.executable, "-c", parent_code, child_code,
+                       str(marker), str(started)]
+            argv, environment = package.windows_uninstaller_command(command, script)
+
+            result = subprocess.run(argv, env=environment, check=False,
+                                    capture_output=True, text=True, timeout=30)
+
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(started.read_text(encoding="utf-8"), "started")
+            self.assertEqual(marker.read_text(encoding="utf-8"), "complete")
 
 
 class OhosPackageTests(unittest.TestCase):

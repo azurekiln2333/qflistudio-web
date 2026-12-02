@@ -410,6 +410,9 @@ jobs:
           build-native: 'false'
           precache: --windows
 
+      - name: Check Windows installer wait and cleanup regressions
+        run: python -B scripts/ci/test_verify_app_package.py WindowsInstallerCleanupTests
+
       - name: Build release directory with a GNU-target QuickJS compiler
         run: |
           set -o pipefail
