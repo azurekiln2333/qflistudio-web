@@ -43,6 +43,11 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Enable long Git paths on Windows
+      if: runner.os == 'Windows'
+      shell: bash
+      run: git config --global core.longpaths true
+
     - name: Check out immutable qflistudio-core beside the workspace
       id: core
       shell: bash
