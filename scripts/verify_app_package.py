@@ -24,6 +24,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import zipfile
 
 
@@ -643,6 +644,69 @@ def verify_linux_installer(path, reference):
         return installed
 
 
+def windows_uninstaller_command(command, script):
+    """Wait for Inno's TEMP clone as well as the original uninstaller."""
+    script = Path(script)
+    script.write_text(
+        "$ErrorActionPreference = 'Stop'\n"
+        "$process = Start-Process -FilePath $env:QFLI_UNINSTALLER_PATH "
+        "-ArgumentList $env:QFLI_UNINSTALLER_ARGUMENTS "
+        "-Wait -PassThru -WindowStyle Hidden\n"
+        "if ($null -eq $process.ExitCode) {\n"
+        "  throw 'The Windows uninstaller returned no exit code'\n"
+        "}\n"
+        "exit $process.ExitCode\n",
+        encoding="utf8", newline="\n")
+    env = os.environ.copy()
+    env["QFLI_UNINSTALLER_PATH"] = str(Path(command[0]).resolve())
+    env["QFLI_UNINSTALLER_ARGUMENTS"] = subprocess.list2cmdline(
+        [str(argument) for argument in command[1:]])
+    return ["powershell", "-NoProfile", "-NonInteractive", "-File",
+            str(script.resolve())], env
+
+
+def retry_windows_cleanup(operation, timeout=30.0):
+    """Retry only Windows sharing/lock violations within a monotonic budget."""
+    deadline = time.monotonic() + max(0.0, timeout)
+    while True:
+        try:
+            return operation()
+        except OSError as error:
+            if getattr(error, "winerror", None) not in (32, 33):
+                raise
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise
+            time.sleep(min(0.25, remaining))
+            if time.monotonic() >= deadline:
+                raise
+
+
+def cleanup_windows_installer(destination, transient_logs, original_error=None):
+    """Clean every owned path; keep a verification failure as the primary error."""
+    deadline = time.monotonic() + 30.0
+    operations = [(destination, lambda: shutil.rmtree(destination))]
+    operations += [(path, lambda path=path: path.unlink(missing_ok=True))
+                   for path in transient_logs]
+    errors = []
+    for path, operation in operations:
+        try:
+            retry_windows_cleanup(operation, max(0.0, deadline - time.monotonic()))
+        except FileNotFoundError as error:
+            # A successful uninstaller can remove the target directory itself.
+            if path.exists() or path.is_symlink():
+                errors.append((path, error))
+        except OSError as error:
+            errors.append((path, error))
+    if errors:
+        message = "Windows installer cleanup failed: " + "; ".join(
+            f"{path}: {error}" for path, error in errors)
+        if original_error is None:
+            raise PackageError(message) from errors[0][1]
+        print(f"Cleanup also failed after {type(original_error).__name__}: {message}",
+              file=sys.stderr)
+
+
 def verify_windows_installer(path, reference):
     """Install the EXE silently, compare its payload and check uninstall."""
     if path.suffix.lower() != ".exe":
@@ -653,9 +717,9 @@ def verify_windows_installer(path, reference):
     log = log_dir / "windows-installer-verification.log"
     lines = []
 
-    def run_logged(command, timeout):
+    def run_logged(command, timeout, env=None):
         result = subprocess.run(command, check=False, capture_output=True,
-                                 text=True, timeout=timeout)
+                                 text=True, timeout=timeout, env=env)
         lines.append(f"$ {' '.join(map(str, command))} (exit {result.returncode})\n")
         lines.append(result.stdout or "")
         lines.append(result.stderr or "")
@@ -666,9 +730,10 @@ def verify_windows_installer(path, reference):
         if source.is_file():
             shutil.copy2(source, log_dir / name)
 
+    installer_log = destination.with_name(destination.name + "-install.log")
+    uninstall_log = destination.with_name(destination.name + "-uninstall.log")
+    wait_script = destination.with_name(destination.name + "-wait-uninstaller.ps1")
     try:
-        installer_log = destination.with_name(destination.name + "-install.log")
-        uninstall_log = destination.with_name(destination.name + "-uninstall.log")
         result = run_logged(
             [str(path), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART",
              "/SP-", f"/DIR={destination}", f"/LOG={installer_log}"], 1800)
@@ -701,9 +766,13 @@ def verify_windows_installer(path, reference):
         if len(uninstallers) != 1 or uninstallers[0].name.casefold() != "unins000.exe":
             raise PackageError(
                 f"Windows installer must create exactly one unins000.exe; found {len(uninstallers)}")
-        result = run_logged(
-            [str(uninstallers[0]), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART",
-             f"/LOG={uninstall_log}"], 300)
+        # Inno's original process exits before its TEMP clone closes the log.
+        # Start-Process -Wait waits for that owned process tree, not just the parent.
+        uninstall_command = [str(uninstallers[0]), "/VERYSILENT", "/SUPPRESSMSGBOXES",
+                             "/NORESTART", f"/LOG={uninstall_log}"]
+        command, env = windows_uninstaller_command(uninstall_command, wait_script)
+        lines.append(f"Uninstaller command: {' '.join(uninstall_command)}\n")
+        result = run_logged(command, 300, env=env)
         preserve_inno_log(uninstall_log, "windows-inno-uninstall.log")
         if result.returncode != 0:
             raise PackageError(f"Windows uninstaller exited {result.returncode}; see {log}")
@@ -711,16 +780,15 @@ def verify_windows_installer(path, reference):
         if remaining:
             raise PackageError("Windows uninstaller left payload files: "
                                + ", ".join(remaining[:10]))
-        print(f"PASS uninstaller: exit 0; logs preserved in {log_dir}")
     except subprocess.TimeoutExpired as error:
         lines.append(f"process timeout: {error}\n")
         log.write_text("".join(lines), encoding="utf8", newline="\n")
         raise PackageError(f"Windows installer verification timed out; see {log}") from error
     finally:
-        shutil.rmtree(destination, ignore_errors=True)
-        for transient_log in (destination.with_name(destination.name + "-install.log"),
-                              destination.with_name(destination.name + "-uninstall.log")):
-            transient_log.unlink(missing_ok=True)
+        # Timeout of the PowerShell wrapper is not proof that its descendants exited.
+        cleanup_windows_installer(destination, (installer_log, uninstall_log, wait_script),
+                                  original_error=sys.exc_info()[1])
+    print(f"PASS uninstaller: exit 0; logs preserved in {log_dir}")
 
 
 def verify_installer(platform, installer, reference=None):
