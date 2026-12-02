@@ -879,7 +879,7 @@ jobs:
         run: |
           # ohos/entry/build-profile.json5 lists arm64-v8a and x86_64, because
           # the module is also used for local dual-ABI native builds. This job
-          # runs `flutter build hap --target-platform ohos-arm64`, which builds
+          # runs `flutter build app --target-platform ohos-arm64`, which builds
           # one Flutter engine ABI, so leaving x86_64 in the module would add a
           # native-only x86_64 payload with no engine behind it. Rewrite the
           # runner's copy to arm64-v8a only. Only the entry module's native
@@ -912,12 +912,12 @@ jobs:
           set -o pipefail
           # Retain outputs and require files newer than this build marker.
           touch "$RUNNER_TEMP/ohos-package-start"
-          # --no-codesign skips the Flutter signing-config check. Hvigor reads
-          # the same unsigned profile when assembling the project-level APP.
-          flutter build hap --release --no-codesign --target-platform ohos-arm64 \
-            2>&1 | tee build/ci/logs/ohos-build.log
-          (cd ohos && hvigorw --mode project -p product=default \
-            -p buildMode=release assembleApp --no-daemon) \
+          # The pinned Flutter APP command builds the entry HAP and passes
+          # TARGET_PLATFORM and BuildInfo properties to Hvigor. A bare second
+          # assembleApp defaults back to arm64+x64 and changes the HAP payload.
+          # --no-codesign keeps the project-level APP and entry HAP unsigned.
+          flutter build app --release --target-platform ohos-arm64 --no-codesign \
+            --dart-define="QFLI_GITHUB_CLIENT_ID=${QFLI_GITHUB_CLIENT_ID:-}" \
             2>&1 | tee build/ci/logs/ohos-app-build.log
           python3 - <<'PY'
           import json
