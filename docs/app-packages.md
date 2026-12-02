@@ -83,7 +83,7 @@ PR 与 `main` 推送都会先运行可复用的 `cloud-check.yml`。
 非标签运行把已验证的包保存为 Actions 产物。
 
 1. 打开对应的 Actions 运行记录。
-2. 核对运行提交和输入摘要。
+2. 检查运行提交和输入摘要。
 3. 在页面底部打开 `Artifacts`。
 4. 下载所需产物并解压。
 
@@ -92,12 +92,12 @@ PR 与 `main` 推送都会先运行可复用的 `cloud-check.yml`。
 
 | 产物名 | 内容 |
 | --- | --- |
-| `app-package-android` | APK、校验文件和摘要 |
-| `app-package-ios` | IPA、校验文件和摘要 |
-| `app-package-ohos` | HAP、APP、校验文件和摘要 |
-| `app-package-linux` | `tar.gz`、`deb`、校验文件和摘要 |
-| `app-package-windows` | `zip`、安装程序、校验文件和摘要 |
-| `app-package-macos` | DMG、校验文件和摘要 |
+| `app-package-android` | APK、SHA-256 文件和摘要 |
+| `app-package-ios` | IPA、SHA-256 文件和摘要 |
+| `app-package-ohos` | HAP、APP、SHA-256 文件和摘要 |
+| `app-package-linux` | `tar.gz`、`deb`、SHA-256 文件和摘要 |
+| `app-package-windows` | `zip`、安装程序、SHA-256 文件和摘要 |
+| `app-package-macos` | DMG、SHA-256 文件和摘要 |
 | `app-build-logs-<平台>` | 对应平台的构建日志 |
 
 每个包附带同名 `.sha256` 文件。
@@ -154,7 +154,7 @@ qfli-webforge-<版本>-ohos-arm64.app
 - 每个运行时 ABI 含 `libapp.so`、`libflutter.so`、`libqfli_nginx_napi.so`、`libqfli_web_syntax.so` 和 `libqfli_web_cdp_transport.so`。
 - 每个 `libs/**/*.so` 是匹配目录 ABI 的小端 ELF64 DYN。
 - Nginx 和 QuickJS 内容标记存在。
-- HAP 不含进程式 Nginx 可执行文件。
+- HAP 不含进程式 Nginx 二进制文件。
 - APP 恰好含一个嵌套 HAP，且不含 HSP。
 - APP 的嵌套 HAP 与独立 HAP 的载荷成员相同。
 
@@ -195,25 +195,25 @@ liblzma5
 libsecret-1-0
 ```
 
-`tar.gz` 包含可执行的 `qfli_web` 和 Nginx 预览服务。
+`tar.gz` 包含可运行的 `qfli_web` 和 Nginx 预览服务。
 `deb` 复制同一应用目录，并提供启动器和桌面入口。
 工作流不发布 RPM、AppImage 或 Flatpak。
 
 ## Windows 包
 
 Windows 作业先准备固定版本的 Inno Setup 编译器。
-它执行下列门禁：
+工作流运行下列门禁：
 
 1. 下载官方 Inno Setup `6.7.4` 安装程序。
-2. 核对发布文件 SHA-256。
-3. 核对 Authenticode 签名和签名者 `Pyrsys B.V.`。
-4. 核对产品版本。
+2. 检查发布文件 SHA-256。
+3. 检查 Authenticode 签名和签名者 `Pyrsys B.V.`。
+4. 检查产品版本。
 5. 要求三个 `PASS` 标记全部存在。
 
-门禁通过后，工作流安装编译器并设置 `ISCC.exe`。
+门禁通过后，工作流安装编译器并记录 `ISCC.exe` 路径。
 门禁失败或缺少编译器时，作业失败。
 
-Windows setup action 会设置 `git config --global core.longpaths true`。
+Windows setup action 会启用 `git config --global core.longpaths true`。
 工作流使用 `cygpath` 转换 Inno 路径。
 带斜杠参数的命令使用 `MSYS_NO_PATHCONV=1`。
 
@@ -234,8 +234,8 @@ macOS 作业构建 arm64 应用并创建 DMG。
 
 ## 证据边界
 
-`scripts/verify_app_package.py` 只验证包内容、成员、身份、原生库和校验值。
-Linux Debian 和 Windows 安装程序还会执行托管机上的载荷比对。
+`scripts/verify_app_package.py` 只验证包内容、成员、身份、原生库和 SHA-256 值。
+Linux Debian 和 Windows 的包验证还会在托管机上比对载荷。
 这些检查不验证设备安装、设备运行、商店接收或分发签名。
 
 根协调者必须记录运行 URL、Web SHA、Core SHA、Flutter SHA、作业结论、实际包名、签名状态和 SHA-256。
