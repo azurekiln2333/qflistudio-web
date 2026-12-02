@@ -85,3 +85,51 @@ The icon source remains untracked and preserved.
 The coordinator identified the ENOBUFS/EADDRINUSE/ECONNREFUSED incident as
 local connection exhaustion from WeChat, then reported recovery. These errors
 do not trigger a model fallback. All four Pi resumed their bounded ownership.
+
+## Integrated repair evidence — 2026-12-02
+
+Commit cfaf24b moves the installer assertions into a runner-local PowerShell
+file and requires three completed PASS markers. App packages run 46793226937,
+Windows job 143164080251, passed signature, product-version and pinned SHA-256
+checks. Its later dependency checkout failed with a long filename in the
+pinned qflistudio-git history. Commit 97daa6d enables Git core.longpaths on
+Windows before setup checkouts and package resolution. Dependency pins and
+preserved dependency files remain unchanged.
+
+Commit 84fb4a1 replaces the two OHOS build commands with the pinned Flutter
+APP wrapper:
+
+```sh
+flutter build app --release --target-platform ohos-arm64 --no-codesign \
+  --dart-define="QFLI_GITHUB_CLIENT_ID=${QFLI_GITHUB_CLIENT_ID:-}"
+```
+
+Root and p4 reviewed Flutter source at exact commit
+244a0e8abb3085e8675589b13e219af8c41cb7aa. build_app.dart registers the app
+command, target-platform and codesign options. OhosBuildInfo reaches buildApp
+and assembleApp. The Hvigor command receives TARGET_PLATFORM=ohos-arm64 and
+BuildInfo environment properties, including encoded DART_DEFINES. The raw
+APP is ohos/build/outputs/default/ohos-default-unsigned.app. Flutter copies
+it to build/ohos/app/ohos-default-unsigned.app. The workflow selects the fresh
+raw APP and entry HAP, then verifies and stages them without archive changes.
+The new command still requires hosted package acceptance.
+
+At 84fb4a1aa9b59b5e9900875f47d4bcf2afeb2e05, Cloud checks 46799163072,
+Native build 46799163299 and Native OHOS build 46799163077 concluded success.
+App packages 46799163100 and Native Apple build 46799163159 remained pending
+at this snapshot. Superseded queued Native Apple runs 46797270392,
+46796316374, 46796171649 and 46793226890 were cancelled by root.
+
+README integration commit 06cf98f preserves the separate English 03e3070,
+Simplified Chinese 743029e and Traditional Chinese 3adc190 commits. Developer
+notes are in 8e19093, with link and sentence corrections through 2273b75.
+p2 reviewed factual parity, relative links and local anchors with no findings.
+The three guides contain user-facing content and share the QFLIWebForge title.
+The reviewed temporary worktree remains preserved until main acceptance.
+
+The remaining closure inventory is the rollout feature branch, the merged
+README branch, the README worktree and the two approved temporary directories
+qflistudio-web-ohos-research-20261202 and qflistudio-web-rollout-20261202.
+Only root will reconcile refs and move accepted temporary material to
+ARecyclerBin. The user icon remains untouched. Cross-app implementation awaits
+an explicit contract freeze from the next coordinator.

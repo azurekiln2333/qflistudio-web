@@ -7,12 +7,13 @@
 - [x] Review Trellis 0.6.17 generated files and commit accepted files.
 - [x] Audit UI/localization and commit required changes.
 - [x] Add unsigned OHOS APP output, Android release contract and manifest.
-- [ ] Ensure build/test pull_request triggers and repair package failures.
+- [x] Ensure build/test pull_request triggers and cancel superseded runs.
+- [ ] Verify all package repairs on the final PR candidate.
 - [x] Publish coherent implementation commits through PR 1; keep fixes incremental.
 - [ ] Review and track all PR jobs to success, then merge.
 - [ ] Reconcile branches, worktrees and PRs; recycle temporary material.
 - [ ] Verify latest main workflows and record final evidence and specification.
-- [ ] Rewrite three user READMEs and move developer notes; commit each file.
+- [x] Rewrite three user READMEs and move developer notes; commit each file.
 
 ## Ownership
 
