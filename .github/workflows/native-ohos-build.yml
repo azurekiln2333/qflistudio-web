@@ -3,6 +3,8 @@ name: Native OHOS build
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
     paths:
       - .github/workflows/native-ohos-build.yml
       - scripts/build_nginx_embedded.sh
@@ -20,6 +22,10 @@ on:
       - vendor/nginx/**
       - vendor/quickjs/**
       - ohos/entry/src/main/cpp/**
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
