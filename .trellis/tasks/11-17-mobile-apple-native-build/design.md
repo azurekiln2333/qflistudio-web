@@ -17,3 +17,14 @@ existing source hashes and embedded forbidden-symbol checks.
 No Flutter UI, app installer, signing identity, shared core, or cache cleanup change.
 Source compatibility fixes may be made in an owning Apple builder if actual CI
 exposes a defect. Do not weaken native validation to obtain a green run.
+
+## Documentation locations — 2026-12-02
+
+The README filenames above record the original design scope.
+The user READMEs now live at
+[README.md](https://github.com/azurekiln2333/qflistudio-web/blob/main/README.md),
+[docs/README.zh-CN.md](https://github.com/azurekiln2333/qflistudio-web/blob/main/docs/README.zh-CN.md) and
+[docs/README.zh-TW.md](https://github.com/azurekiln2333/qflistudio-web/blob/main/docs/README.zh-TW.md).
+Developer information removed from those READMEs is indexed in
+[docs/development.md](https://github.com/azurekiln2333/qflistudio-web/blob/main/docs/development.md),
+with original-language source links and historical evidence boundaries.
