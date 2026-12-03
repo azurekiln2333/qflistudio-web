@@ -13,6 +13,7 @@ on:
       - scripts/package_native_artifacts.py
       - scripts/test_nginx_embedded.sh
       - scripts/test_web_cdp_transport.sh
+      - scripts/test_toolchain_json.sh
       - native/**
       - vendor/nginx/**
       - vendor/quickjs/**
@@ -27,6 +28,7 @@ on:
       - scripts/package_native_artifacts.py
       - scripts/test_nginx_embedded.sh
       - scripts/test_web_cdp_transport.sh
+      - scripts/test_toolchain_json.sh
       - native/**
       - vendor/nginx/**
       - vendor/quickjs/**
@@ -58,6 +60,11 @@ jobs:
 
       - name: Prepare build directories
         run: mkdir -p build/ci/linux/logs
+
+      - name: Test strict toolchain JSON syntax
+        run: |
+          bash scripts/test_toolchain_json.sh "$PWD/build/ci/linux/toolchain-json test" \
+            2>&1 | tee build/ci/linux/logs/toolchain-json-test.log
 
       - name: Build embedded Nginx
         run: |

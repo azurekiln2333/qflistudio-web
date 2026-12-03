@@ -57,3 +57,69 @@ immediately, and exhaustion returns the last failed invocation's exit code.
 coverage in `scripts/ci/test_run_android_build.py`. The Android job invokes
 both; the original Flutter command and ABI list remain exact. Root owns
 workflow wiring and publication. Hosted checks remain required before merge.
+
+## Independent JSON syntax library — December 3, 2026
+
+After PR #2, root approves a Web-owned C11 JSON syntax library and an explicitly
+test-only harness. This implements the frozen request syntax prerequisite;
+it does not add a driver, capability document, APK, correlation validation,
+filesystem policy or HTTP startup behavior. No external implementation is copied.
+
+Files: `native/toolchain/json/qfli_json.h` and `qfli_json.c` hold the library.
+`test/native/toolchain_json_harness.c` and `test_toolchain_json.py` provide
+hosted behavioral coverage. `scripts/test_toolchain_json.sh` compiles/runs
+them in the existing Linux native job. Root owns workflow/spec integration.
+
+The parser accepts at most 65536 raw bytes and exactly one JSON value, with
+only JSON whitespace around it. It validates UTF-8, escapes and surrogate
+pairs, rejects duplicate decoded keys in every object, and preserves numeric
+lexemes without floating conversion. Valid escaped NUL remains a length-aware
+string value. Syntax acceptance is independent of capability canonicalization.
+Root-object, envelope, lease and semantic validation belong to later layers.
+
+Parsing must be iterative and bound token/stack/string storage by input length;
+do not add an arbitrary lower depth limit or recurse on caller-controlled input.
+Duplicate detection must avoid an unbounded quadratic key scan. Every parse
+failure releases allocations and returns a null document; cleanup accepts null.
+
+The header exposes `QFLI_JSON_MAX_INPUT`, opaque `qfli_json_doc`, result enum
+OK/INVALID/TOO_LARGE/NO_MEMORY and kind enum OBJECT/ARRAY/STRING/NUMBER/TRUE/FALSE/NULL.
+API: `qfli_json_parse(const unsigned char *, size_t, qfli_json_doc **)`,
+`qfli_json_free`, `qfli_json_token_count`, and `qfli_json_token_at`.
+Tokens contain kind, parent index (`SIZE_MAX` for root), exclusive subtree-end
+index, text pointer and byte length. STRING text is decoded bytes; NUMBER text
+is the exact lexeme. Other kinds have null text/zero length. Object children
+alternate key-string and value subtrees. Token/text lifetime is the document's.
+
+The test harness reads stdin and reports token kinds/parents/subtree ends and
+hex-encoded text. It has no toolchain request argv or production JSONL events.
+Hosted tests exercise valid/invalid syntax, Unicode, nested duplicate aliases,
+NUL, preserved numbers, deep nesting, exact byte limits and repeated parses.
+Compile with strict warnings and ASan/UBSan on the hosted Linux runner. Parser
+tests do not count as Android UID, package, receiver or preview acceptance.
+
+### Root API decision — December 3, 2026
+
+The public token field is `end`, the exclusive subtree-end index. The test
+report maps it to `subtree_end`. The public header includes `<stddef.h>` and
+`<stdint.h>` and wraps function declarations in conditional C++ `extern "C"`
+guards. Earlier worker handoffs using a C field named `subtree_end` are superseded.
+All existing result/kind enums, signatures, null accessors and document-owned
+text lifetimes stay as described above.
+
+p3 is the sole writer of `qfli_json.h` and `qfli_json.c`; p4 owns the three test
+files; p2/p5 review without editing. Root owns workflow/spec/task integration
+and commits. The source-review snapshot is header SHA-256
+`42924f5750aa4345ddf35da7b2b2abdbe889df7bcc395b54b5c8034059672e29`
+and implementation SHA-256
+`2b22d456195a597d26e1ded9fceecbff55c7b0720b7f621d20a1506ae3c341eb`.
+These identify review inputs, not a hosted acceptance result.
+
+Hosted tests also inject failure at every observed allocation ordinal through
+allocator-name remapping confined to the test library object. The production
+header has no allocator hook. Require NO_MEMORY, null output, exact retained
+allocation-set preservation, and no outstanding allocations after cleanup.
+Keep two nonempty documents alive across more parses and both free orders,
+checking all token metadata and text. Cover exact raw-byte limits with both
+ASCII and multibyte UTF-8. Native build runs this suite under ASan/UBSan before
+the existing Linux native regressions, with logs retained by the same job.
