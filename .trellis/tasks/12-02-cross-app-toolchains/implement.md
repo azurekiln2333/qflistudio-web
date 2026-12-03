@@ -121,8 +121,9 @@ includes this main through a normal merge, without rewriting branch history.
 
 Next acknowledged that lease.packageName syntax needs a separate reviewed
 clarification. Do not substitute exact Web package equality for the missing
-grammar. Frozen authority remains `2ceb001`; HTTP/startup drafts and Core/Next
-implementation acceptance remain pending.
+grammar. At this receipt's review time, frozen authority was `2ceb001`;
+the amendment-4 receipt below supersedes that documentation pin. HTTP/startup
+drafts and Core/Next implementation acceptance remain pending.
 
 At corrected head `550534a7b2f1cee2d43976462a83923949d8d47b`, Native
 47163323737 Linux job 144456497489 stopped in the symbol audit before
@@ -145,3 +146,40 @@ Amendment 4 supersedes the current documentation authority with Next `bd9a9e5`.
 Its A45 engine/archive/artifact checks belong to future implemented boundaries;
 they do not change this reader or the pending envelope packageName grammar.
 No new implementation acceptance follows from the contract receipt.
+
+## Reader hosted behavior receipt — December 4, 2026
+
+Exact PR #4 head `ad59c369cd6184b9affd7618044476ddec37b59f` passed
+Native run 47169652974. Linux job 144479386237 passed all eight required
+interposition-symbol checks, 34 measured syscall/allocation failure ordinals,
+32 EINTR ordinals, short reads, 64 read/release cycles, mandatory real non-root
+owner/mode/search-only fixtures, mutation/replacement checks and the complete
+reader/release suite under strict C11 and ASan/UBSan. The JSON corpus also
+passed. Android jobs 144479385577, 144479385963 and 144479386377 passed the
+reader compile/link probes for arm64-v8a, armeabi-v7a and x86_64 respectively.
+Those are Bionic compilation gates, not Android runtime/UID acceptance.
+PR #4 merge remains gated by all exact-head workflows.
+
+At main `c1dea4ae2fee6c6311b71ea1724351b0af71fee2`, App 47151625337
+attempt 2 and dispatched Native Apple 47156997666 have now succeeded, joining
+Cloud 47151625115, Native 47151625068 and OHOS 47151625189. The earlier
+cancelled Apple push run remains historical. App's failed Android job was
+rerun; successful jobs retained from attempt 1 were not rebuilt in attempt 2.
+This closes the pending named main gates in the earlier JSON merge receipt.
+
+## Next independent slice — December 4, 2026
+
+Root created `feat/toolchain-project-files-20261204` from reviewed reader head
+`ad59c369`. The approved decision is `research/project-files-decision.md`.
+Its production/test file ownership is disjoint; root alone edits workflows,
+specs and task records. Complete source review and hosted Linux/Android gates
+before merging. Reader PR #4 must merge first. No envelope, HTTP, Core or Next
+implementation acceptance is added by this slice.
+
+Earlier research documents use their dated input revisions: amendment 3 in
+`android-preview-driver.md`, `native-listener-proposal-review.md` and
+`nginx-inherited-listener.md`; amendment 2 in `ohos-preview-receiver.md`.
+Their present-tense authority wording describes the original review time,
+not a replacement for the current amendment-4 PRD/design/task pin.
+The `request-parser-corpus.md` malformed-packageName row is a pending category,
+not an executable spelling predicate; Next must supply the exact grammar.

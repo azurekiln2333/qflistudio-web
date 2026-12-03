@@ -228,3 +228,14 @@ separately accepted classifier is `3ae0f5b7648df0f3585cbdbb6fb2243b135383d2`.
 HTTP, preserved-binary acquisition and canonical ZIP/payload inventory drafts
 remain unadopted. This documentation pin supplies no green Core/Next runtime
 implementation, device or release evidence.
+
+## Independent project file openers — December 4, 2026
+
+Root approves the exact private API, canonical absolute-root spelling, bounded
+relative-entry grammar, descriptor ownership and hosted gates in
+`research/project-files-decision.md`. p2 owns the new project header/source,
+p4 its four test files, p3 read-only review, and root workflow/spec integration.
+The request reader and JSON parser remain unchanged. The new helper performs
+post-accepted filesystem semantics only; no composed driver or snapshot/UID
+acceptance follows from these unit gates. PackageName and HTTP decisions remain
+pending their separate owners.
