@@ -264,3 +264,45 @@ Historical run `46787344986` produced candidate HAP/APP outputs but failed
 the package contract because of the partial x86_64 runtime. The corrections
 in `84fb4a1` and `97daa6d` do not establish a new successful package run.
 Package checks are not signing, installation or device acceptance.
+
+### Main acceptance evidence — 2026-12-02
+
+Hosted run `46880290872` (`App packages`) completed `success` for a `push` to
+`main` at Web source `44b811ce8a1bd64e0586e8bbe82e6749db8f05ad`. The source
+policy/workflow job `143457207042`, Flutter analysis/unit-test job
+`143460729894`, and all six package jobs completed successfully. The release
+job `143490510016` was skipped because this was not a version-tag run, so this
+record claims package acceptance only and not GitHub Release publication.
+
+The run recorded the exact shared inputs required by this contract:
+
+- Core: `b756b2eaf9fb941d6bdad30a7ba4262d7341e2ce`
+- Flutter tag: `3.41.10-ohos-1.0.0`
+- Flutter peeled commit: `244a0e8abb3085e8675589b13e219af8c41cb7aa`
+
+Windows job `143472947552` completed successfully. Its hosted regression step
+ran `python -B scripts/ci/test_verify_app_package.py WindowsInstallerCleanupTests`
+and logged `Ran 6 tests` followed by `OK`. The package verifier logged
+`PASS payload: 47 file(s) of installed payload match built tree byte for byte`,
+`PASS uninstaller: exit 0`, and the Windows package-content PASS. The installer
+was explicitly `NotSigned`; this is unsigned package evidence, not
+Authenticode or distribution-signing acceptance. Artifact `app-package-windows`
+was finalized as artifact `15604593083` with final size `48551633` bytes.
+
+OHOS job `143472947558` completed successfully. The hosted workflow used
+`flutter build app --release --target-platform ohos-arm64 --no-codesign` and
+verified empty signing configuration. It produced a fresh unsigned HAP of
+`54008732` bytes and APP of `22457943` bytes. The verifier confirmed bundle
+`com.azurekiln.qfli.web`, arm64-v8a application runtime, the nested APP HAP
+payload, and `PASS payload: 53 file(s) of APP entry HAP match standalone HAP
+byte for byte`. Artifact `app-package-ohos` was finalized as artifact
+`15606281306` with final size `76468290` bytes. The HAP and APP remain unsigned
+inputs for later central signing and are not device or store acceptance.
+
+The Android job `143472947546` also completed successfully. Its verifier
+recorded `CN=Android Debug`, passed the Android package checks, and uploaded
+artifact `app-package-android` as artifact `15605432664` with final size
+`43540045` bytes. This confirms the permitted debug-key boundary only. The
+run's package results do not provide distribution signatures, provisioning,
+notarization, device installation, or store acceptance. Earlier failed and
+pending records in this section remain unchanged historical evidence.
