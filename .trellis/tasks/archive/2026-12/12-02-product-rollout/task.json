@@ -3,7 +3,7 @@
   "name": "product-rollout",
   "title": "Web product rollout and unsigned release artifacts",
   "description": "Apply approved rollout sections 0, 1 and 2 to Web; finish PR checks, packaging and branch reconciliation.",
-  "status": "in_progress",
+  "status": "completed",
   "dev_type": null,
   "scope": null,
   "package": null,
@@ -11,7 +11,7 @@
   "creator": "lichengyu",
   "assignee": "lichengyu",
   "createdAt": "2026-12-02",
-  "completedAt": null,
+  "completedAt": "2026-12-03",
   "branch": "ci/product-rollout-20261202",
   "base_branch": "main",
   "worktree_path": null,
@@ -24,7 +24,13 @@
   "notes": "PR 1 merged; exact-main five-workflow acceptance recorded. Final bookkeeping-head CI is tracked separately before final delivery.",
   "meta": {
     "acceptedSourceSha": "44b811ce8a1bd64e0586e8bbe82e6749db8f05ad",
-    "acceptedRuns": [46880290645, 46880290643, 46880290631, 46880290585, 46880290872],
+    "acceptedRuns": [
+      46880290645,
+      46880290643,
+      46880290631,
+      46880290585,
+      46880290872
+    ],
     "runAttempt": 1
   }
 }

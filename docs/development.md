@@ -14,7 +14,7 @@ Identical translated facts appear once in this index.
 - The root coordinator owns Git mutations and workflow dispatch. Code and workflow changes require a pull request with all CI checks successful before merge. Documentation and Trellis records may publish directly to `main`.
 - Distribution signing belongs to the private `qflistudio-release` repository. This repository does not store distribution signing keys.
 
-See the [repository policy](../AGENTS.md) and [approved rollout requirements](../.trellis/tasks/12-02-product-rollout/prd.md).
+See the [repository policy](../AGENTS.md) and [approved rollout requirements](../.trellis/tasks/archive/2026-12/12-02-product-rollout/prd.md).
 Older local-execution, gate-file, mirror-publication and cleanup instructions remain historical records.
 
 The GitHub API reported **0 GitHub Releases on December 2, 2026**.
@@ -97,6 +97,7 @@ Source repairs do not change the outcome of an earlier run.
 | C895 phase counts, resource release, timing and C904 acceptance | [C895 report](../.trellis/tasks/10-22-standalone-offline-ide/research/web-c895-validation-20261026.md) |
 | C895 Core binding, remaining open gates and non-proven claims | [C895 Core](../.trellis/tasks/10-22-standalone-offline-ide/research/web-c895-validation-20261026.md#core), [open gates](../.trellis/tasks/10-22-standalone-offline-ide/research/web-c895-validation-20261026.md#remaining-open) and [limits](../.trellis/tasks/10-22-standalone-offline-ide/research/web-c895-validation-20261026.md#not-proven) |
 | 2026-11-17 native workflow runs and Apple build status at that checkpoint | [Native build guide](native-builds.md) |
+| 2026-12-02 main rollout: five workflows and six platform package sets successful at `44b811ce8a1bd64e0586e8bbe82e6749db8f05ad` | [Acceptance and preservation record](../.trellis/tasks/archive/2026-12/12-02-product-rollout/research/preflight.md#accepted-rollout-source--recorded-2026-12-03) and [nine-file package receipt](../.trellis/tasks/archive/2026-12/12-02-product-rollout/research/main-package-receipt.json) |
 
 ## Original-language README archive
 
