@@ -211,3 +211,19 @@ recording evidence; historical builds cannot prove a later source revision.
 Wrong: unconditionally call `wslpath` for a Linux SDK, hardcode host `nm`, or assume
 `sdkmanager` is on PATH. Correct: choose path conversion by compiler/host, honor
 `AR`/`NM`, and use the installed Android command-line-tools path.
+
+### 8. Hosted Android repository throttling
+
+The APK job invokes `scripts/ci/run_android_build.py --log PATH -- COMMAND...`
+with the unchanged Flutter argv. Only a same-line Gradle GET/HEAD failure for
+`repo.maven.apache.org/maven2/` or `plugins.gradle.org/m2/`, explicitly followed
+by HTTP status 429, enables retry. Use three total attempts with 30 and 90
+second delays. Every attempt must independently qualify; a later compiler
+failure stops immediately. Exhaustion returns the last build's exit code.
+
+Keep streamed combined output, separate attempt logs and the aggregate log in
+the hosted logs artifact. `scripts/ci/test_run_android_build.py` runs before
+the APK build and checks classification, backoff/exhaustion, per-attempt state,
+argv preservation and a real child's stdout/stderr and failed exit. These
+regressions do not establish an APK pass; the full build/verifier still must
+succeed. Repository throttling never justifies changing dependency pins.
