@@ -9,6 +9,7 @@
 - [ ] Review bounded implementation files and hosted tests.
 - [x] Merge the reviewed Android Nginx output-directory PR after hosted checks.
 - [ ] Merge the independent JSON syntax library after exact-head hosted checks.
+- [ ] Merge the owned-request reader after exact-head hosted checks.
 - [ ] Implement independent Android extension packaging and driver via PR.
 - [ ] Receive green Core codec/catalog/receiver source pin.
 - [ ] Integrate canonical capabilities and OHOS receiver adapter.

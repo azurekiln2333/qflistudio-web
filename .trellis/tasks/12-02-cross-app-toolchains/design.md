@@ -123,3 +123,63 @@ Keep two nonempty documents alive across more parses and both free orders,
 checking all token metadata and text. Cover exact raw-byte limits with both
 ASCII and multibyte UTF-8. Native build runs this suite under ASan/UBSan before
 the existing Linux native regressions, with logs retained by the same job.
+
+## Independent owned-request reader — December 3, 2026
+
+Root approves the first part of the descriptor-boundary proposal against exact
+Next `2ceb001003b4185b01544242116bb7fb0d07e1e4`, design sections 6.1,
+6.1.1 and 6.3. The driver must obtain one caller-owned regular mode-0600 request
+without following links before syntax/correlation validation. This slice reads
+that file only. Project-root/entry opening, semantic checks, output/assets,
+snapshot provenance, driver events and process/HTTP startup remain later work.
+
+Files are `native/toolchain/files/qfli_request_files.h` and `.c`, plus a test-only
+`test/native/toolchain_request_files_harness.c`, Python corpus
+`test/native/test_toolchain_request_files.py`, and
+`scripts/test_toolchain_request_files.sh`. Root owns native workflow/spec wiring.
+p2 alone writes the library/header; p4 alone writes the three tests. The API is:
+
+```c
+typedef struct { unsigned char *data; size_t length; } qfli_request_bytes;
+/* enum qfli_files_result: QFLI_FILES_OK, QFLI_FILES_INVALID,
+ * QFLI_FILES_TOO_LARGE, QFLI_FILES_NO_MEMORY, QFLI_FILES_IO */
+qfli_files_result qfli_request_read_owned(const unsigned char *path,
+                                        size_t length,
+                                        qfli_request_bytes *out);
+void qfli_request_bytes_release(qfli_request_bytes *bytes);
+```
+
+The header includes stddef.h and conditional C++ linkage guards. The output
+owns successful raw bytes; release accepts null and clears the structure.
+Failures clear outputs and release every acquired descriptor/allocation. This
+private API emits no diagnostic or JSONL. Unsafe acquisition will map to PRE
+rejection in the future composed driver; a safe empty/invalid-UTF8 file is read
+unchanged and left to the syntax/correlation layer.
+
+Walk an absolute, component-canonical, NUL-free path using held directory
+descriptors. Linux/Android intermediate opens use O_PATH, O_DIRECTORY,
+O_NOFOLLOW and O_CLOEXEC, so search-only system ancestors remain traversable.
+Do not require their ownership to equal the caller. Require the containing
+directory and final file to belong to the actual process effective UID. Do not
+read a caller UID from JSON, environment or an extension identity. Open the
+leaf once with O_RDONLY, O_NOFOLLOW, O_CLOEXEC and O_NONBLOCK; fstat must prove
+a regular file with permission/special bits exactly 0600 before any read.
+Do not invent a session-name grammar or impose project-entry character rules.
+
+Reject a stat size above 65536 before allocating the read buffer. Read and
+probe EOF using at most 65537 bytes, handle short reads/EINTR, and reject size,
+ownership, mode or integrity metadata changes observed on the same descriptor.
+Never reopen the checked pathname or chmod/create/truncate a source file.
+This does not establish malicious same-UID immutability or Next snapshot lease
+provenance. Do not add a fallback that follows links or requires readable
+intermediate directories.
+
+Hosted non-root tests cover search-only ancestors, spaces/Unicode, exact raw
+bytes including NUL, empty/65536/65537/sparse files, wrong modes/owners,
+symlink leaf/parents, nonregular files and no leaks. Provision wrong-owner
+fixtures on the hosted runner, then assert as the normal non-root user; do not
+skip that gate. Test-only syscall/allocator remapping must exercise short read,
+EINTR, mutation and failure cleanup without adding production hooks. A changed
+path after fd acquisition may fail or continue on the original safe inode;
+it must never read a replacement/outside file. Compile strict C11 with ASan
+and UBSan and run through the existing pull_request Native workflow only.
