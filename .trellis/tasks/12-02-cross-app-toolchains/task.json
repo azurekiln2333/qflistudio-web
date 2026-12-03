@@ -9,10 +9,10 @@
   "assignee": "lichengyu",
   "createdAt": "2026-12-03",
   "completedAt": null,
-  "branch": "feat/toolchain-request-envelope-20261204",
-  "base_branch": "feat/toolchain-project-files-20261204",
+  "branch": "feat/toolchain-request-values-20261204",
+  "base_branch": "feat/toolchain-request-envelope-20261204",
   "commit": null,
-  "pr_url": "https://github.com/azurekiln2333/qflistudio-web/pull/6",
+  "pr_url": null,
   "children": [],
   "parent": null,
   "meta": {
