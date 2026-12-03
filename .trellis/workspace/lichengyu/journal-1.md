@@ -81,3 +81,28 @@ Reduced workspace from 39.5 GiB to 4.8 GiB while retaining incremental caches. A
 ### Next Steps
 
 - WebForge-specific distribution signing and signed OHOS device verification remain tracked by the existing release-readiness task.
+
+
+## Session 3: Accept Web rollout and stage cross-app contract research
+<!-- trellis-session: v=2 fp=60e99b777c2de016 -->
+
+**Date**: 2026-12-03
+**Task**: Accept Web rollout and stage cross-app contract research
+**Branch**: `main`
+
+### Summary
+
+PR 1 merged after green checks. Five push/main workflows at44b811c and all six package jobs passed. Preserved nine-file receipt, separate README commits, branch/worktree closure and user icon. Cross-app amendment2 research continues; Core/Next implementation pins and preview handoff convention remain external prerequisites.
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `44b811c` | feat(packaging): complete unsigned Web product rollout |
+| `d892c1b` | docs(release): record exact main package acceptance |
+| `334d302` | docs(release): preserve exact main package receipt |
+| `3794181` | docs(task): plan Web cross-app preview integration |
+
+### Status
+
+[OK] **Completed**
