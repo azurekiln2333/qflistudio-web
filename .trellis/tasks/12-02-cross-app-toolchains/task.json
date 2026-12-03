@@ -9,15 +9,15 @@
   "assignee": "lichengyu",
   "createdAt": "2026-12-03",
   "completedAt": null,
-  "branch": "feat/toolchain-project-files-20261204",
+  "branch": "feat/toolchain-request-envelope-20261204",
   "base_branch": "main",
   "commit": null,
-  "pr_url": "https://github.com/azurekiln2333/qflistudio-web/pull/5",
+  "pr_url": null,
   "children": [],
   "parent": null,
   "meta": {
-    "contractSha": "bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd",
-    "contractDesignBlob": "9ea3fe76c25afe3e007d338c06b15d4dd84892fc",
+    "contractSha": "67b384e0be946af43796852ceb920f15ee0b5c42",
+    "contractDesignBlob": "40c81bc0e2da3c9339ecaab8c0069627d92c637a",
     "coreImplementationSha": null,
     "nextGateImplementationSha": null
   }

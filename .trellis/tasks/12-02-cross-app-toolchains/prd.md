@@ -1,10 +1,11 @@
 # Web cross-app preview
 
 The user approved this follow-on task after product rollout. The authoritative
-Next contract is revision 1 amendment 4, commit
-`bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd`, design blob
-`9ea3fe76c25afe3e007d338c06b15d4dd84892fc`. It specifies decoded opaque
-ASCII engine/archive/artifact IDs. Amendment 3's canonical capability string
+Next contract is revision 1 amendment 5, commit
+`67b384e0be946af43796852ceb920f15ee0b5c42`, design blob
+`40c81bc0e2da3c9339ecaab8c0069627d92c637a`. It adds the decoded ASCII
+lease packageName grammar and 3..223-byte range while preserving amendment 4's
+opaque ASCII engine/archive/artifact IDs. Amendment 3's canonical capability string
 bytes, queryModes, compiled-ABI equality and semantic-NUL validation remain.
 Amendment 2 (`9e74ae6`) snapshot/lease rules and the OHOS/release-record
 boundaries remain unchanged. Read the exact Git object, not a moving

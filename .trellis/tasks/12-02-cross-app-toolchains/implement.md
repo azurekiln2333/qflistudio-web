@@ -235,3 +235,42 @@ Use the built-in binary open, which preserves the bytes pathname, to read the
 fixture checksum. No production behavior or assertion is changed. The reader
 and JSON gates passed earlier in that same job; project runtime acceptance is
 still pending.
+
+## Amendment 5 adoption and envelope assignment — December 4, 2026
+
+Next delivered frozen/pushed `67b384e0be946af43796852ceb920f15ee0b5c42`.
+Root and p3 read its exact design `40c81bc0e2da3c9339ecaab8c0069627d92c637a`,
+implement `cc147c9026accc8ce5632305d81b9c73c28178cc`, and receipt
+`2a0be7a9317f6caf8ad8f40047a21e12ffec86a0`. Both ACK package grammar and
+PRE/identity/correlation/POST consistency with the previously reviewed proposal.
+The earlier package-grammar blocker is resolved. No Core S3 or actual Next-UID,
+harness, uploader or verifier accepted green implementation pin was delivered.
+Next's source materializer and its native checks are not device acceptance.
+
+Root created `feat/toolchain-request-envelope-20261204` from PR #5's frozen
+`400836c`. The approved boundary is `research/request-envelope-decision.md`.
+p2 owns only the production envelope header/source; p4 the four listed tests;
+p3 reviews read-only. Root owns task/spec/workflow integration and Git/CI.
+Use the actual p2 header for tests. No alternative API freeze or parser change.
+PR #5 remains frozen and must finish its own exact-head checks before merge.
+
+At main `8d5cac3651e7417e1ce1bd878bb02784e7b5eec8`, Cloud 47193441209,
+Native 47193440875, OHOS 47193441198, Apple 47193441197 and App 47193441189
+all succeeded. App's eight source/package jobs executed; its non-tag release
+job was skipped and supplies no publication proof.
+
+At PR #5 head `400836c66430521f8c2c022a8bf68fe9afbf2ee7`, Native
+47201055572 succeeded. Linux job 144592494034 passed strict C11, ASan/UBSan,
+all six wrapper references, exact root/entry limits, mandatory real owner and
+readability fixtures, 48 failure ordinals, 48 EINTR ordinals, 120 paired/invalid
+cleanup failures, 64 retained-fd lifetimes and deterministic path replacement.
+The prior bytes-path fixture defect is resolved; JSON and request-reader
+regressions also passed. Android jobs 144592493718, 144592494138 and
+144592494189 passed the real project probes on arm64-v8a, armeabi-v7a and
+x86_64 with NDK27.0.12077973/API24. Source hashes match across all three:
+header `a1468bb8cae9d940ff4ebdb99faf82f28d9f3c7e2e0aebf65bbfecae0875a886`,
+implementation `497b578906863173c6de3ce05a7552224a830168c30cb2ed61bc6a77cc924f4f`.
+Actual PR checkout was `bb4d37aad18dbd0c832d1ada29b7e4a956496fcb`, merging
+400836c into main 8d5cac3, not a raw-head checkout. Cloud 47201055542 and OHOS
+47201055550 also passed; Apple 47201055736 and App 47201055564 remain pending.
+No helper or cross-compile result establishes Android runtime or event ordering.

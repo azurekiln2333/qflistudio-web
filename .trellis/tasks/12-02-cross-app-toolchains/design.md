@@ -1,6 +1,6 @@
 # Web implementation design
 
-Contract: Next `bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd` (amendment 4).
+Contract: Next `67b384e0be946af43796852ceb920f15ee0b5c42` (amendment 5).
 Earlier dated decisions retain the authority under which they were reviewed.
 
 The Android extension is separate from the Flutter Web app. The extension
@@ -239,3 +239,23 @@ The request reader and JSON parser remain unchanged. The new helper performs
 post-accepted filesystem semantics only; no composed driver or snapshot/UID
 acceptance follows from these unit gates. PackageName and HTTP decisions remain
 pending their separate owners.
+
+## Amendment 5 and private envelope decision — December 4, 2026
+
+Current authority is Next `67b384e0be946af43796852ceb920f15ee0b5c42`,
+design blob `40c81bc0e2da3c9339ecaab8c0069627d92c637a`, implement blob
+`cc147c9026accc8ce5632305d81b9c73c28178cc`, receipt blob
+`2a0be7a9317f6caf8ad8f40047a21e12ffec86a0`. Root inspected the exact Git
+objects and confirmed the published contract branch points to that commit.
+This supersedes the earlier pending-package statements without rewriting their
+historical review evidence. Package syntax is decoded ASCII fullmatch
+`[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+`, 3..223 bytes.
+A valid different package remains correlatable and is echoed exactly; Next
+owns catalog/installed-snapshot admission. HTTP and external runtime gates
+remain unchanged and unaccepted.
+
+Root approves the independent silent checker and hosted gate boundary in
+`research/request-envelope-decision.md`. It consumes the existing opaque JSON
+document and returns borrowed correlation token views. It validates only the
+closed root/lease structure and correlation syntax, including the compiled ABI.
+Semantic fields remain post-accepted work. No driver or event writer is added.
