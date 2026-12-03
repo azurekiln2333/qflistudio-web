@@ -274,3 +274,10 @@ Actual PR checkout was `bb4d37aad18dbd0c832d1ada29b7e4a956496fcb`, merging
 400836c into main 8d5cac3, not a raw-head checkout. Cloud 47201055542 and OHOS
 47201055550 also passed; Apple 47201055736 and App 47201055564 remain pending.
 No helper or cross-compile result establishes Android runtime or event ordering.
+
+The envelope slice is draft PR #6, stacked on PR #5 until its merge. After p2's
+provider interruption, root took ownership of the production header/source;
+p2 reviews read-only. p4 consumes the actual root-written header and retains
+only the four test paths. This supersedes the initial production assignment
+without changing the approved API. No local validation or source acceptance
+was substituted for hosted tests.
