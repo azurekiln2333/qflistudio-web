@@ -191,3 +191,19 @@ isolated link-check shared object is not a driver or shipped native payload.
 Keep all existing matrix ABIs as compile coverage; this does not add armv7 to
 the future two-ABI extension. Retain the compile log and source hashes. Actual
 Android UID/search-only/SELinux/fdsan behavior remains a later runtime gate.
+
+### Reader test interposition correction — December 4, 2026
+
+Native run 47153425727 proved the command-line libc remaps were bypassed:
+the reader object referenced `open`, `openat` and `__read_chk`, while close
+referenced `qfli_test_close`. The first close had no recorded acquisitions.
+Root approves one additional test-only header,
+`test/native/toolchain_request_files_interpose.h`, loaded with `-include`
+only for the reader object. It establishes the production feature macros,
+loads all reader system headers, declares plain test wrappers, then remaps
+calls. The harness and production builds retain their normal libc declarations.
+Require all eight wrapper references and reject raw/redirected target-operation
+symbols in the reader object before linking. Keep optimization, fortify,
+sanitizers and the strict descriptor/allocation ledgers. No reader change is
+needed for this test-build defect. p4 owns the test header and wrapper correction;
+root owns records, review and hosted integration.

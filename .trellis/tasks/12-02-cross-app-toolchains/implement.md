@@ -8,7 +8,7 @@
 - [ ] Resolve section 10 handoff details with Next owner.
 - [ ] Review bounded implementation files and hosted tests.
 - [x] Merge the reviewed Android Nginx output-directory PR after hosted checks.
-- [ ] Merge the independent JSON syntax library after exact-head hosted checks.
+- [x] Merge the independent JSON syntax library after exact-head hosted checks.
 - [ ] Merge the owned-request reader after exact-head hosted checks.
 - [ ] Implement independent Android extension packaging and driver via PR.
 - [ ] Receive green Core codec/catalog/receiver source pin.
@@ -89,3 +89,36 @@ assertion, optimization and sanitizers. No library change is justified before
 this evidence distinguishes wrapper bypass from incorrect descriptor cleanup.
 All three Android reader compile/link probes passed at that same head; they
 do not establish Linux behavior or Android runtime acceptance.
+
+The diagnostic run 47153425727 at head
+`b520e24ecbd42be359c2e269404a3c422c26de88`, Linux job 144420829928,
+reported Ubuntu GCC 13.3 and `_FORTIFY_SOURCE=3`. Its reader object referenced
+raw `open`, `openat` and `__read_chk` despite the macro dump naming wrappers.
+The first close reported fd 3, open/openat counts 0 and an empty ledger.
+This establishes test-interposition bypass. Root approved the test-only
+preinclude and object-symbol gate described in design.md; hosted verification
+of that correction is pending. Production reader files remain unchanged.
+
+## JSON merge receipt — December 4, 2026
+
+PR #3 head `51dfac5cbe07eccfd045fd72416a0acaaeb9d877` passed Cloud
+47112804476, Native 47112799030, OHOS 47112798950, Apple 47112798940
+and App 47112799048 attempt 3. The actual PR merge checkout was
+`c6af20b21bccc0a9d1a06c256c86b10ec7c79c47`. App attempt 3 macOS job
+144348526090 acquired runner 1000011792, verified ad-hoc signing, validated
+the DMG checksum and compared 76 mounted payload files. Other successful jobs
+were carried from attempt 1. Release publication was skipped for this non-tag
+run. Root merged as `c1dea4ae2fee6c6311b71ea1724351b0af71fee2`, removed
+both JSON branch refs, and moved its detached worktree into ARecyclerBin.
+
+At that new main, Cloud 47151625115, Native 47151625068 and OHOS
+47151625189 passed. App 47151625337 remains incomplete: Android job
+144417963144 exhausted all three explicit Maven-429 attempts; Apple package
+jobs awaited runners. Native Apple was dispatched as 47156997666. Main
+acceptance is pending, independently of the successful PR gates. PR #4 now
+includes this main through a normal merge, without rewriting branch history.
+
+Next acknowledged that lease.packageName syntax needs a separate reviewed
+clarification. Do not substitute exact Web package equality for the missing
+grammar. Frozen authority remains `2ceb001`; HTTP/startup drafts and Core/Next
+implementation acceptance remain pending.
