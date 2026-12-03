@@ -16,6 +16,7 @@ on:
       - scripts/test_toolchain_json.sh
       - scripts/test_toolchain_request_files.sh
       - scripts/test_toolchain_project_files.sh
+      - scripts/test_toolchain_request_envelope.sh
       - native/**
       - vendor/nginx/**
       - vendor/quickjs/**
@@ -33,6 +34,7 @@ on:
       - scripts/test_toolchain_json.sh
       - scripts/test_toolchain_request_files.sh
       - scripts/test_toolchain_project_files.sh
+      - scripts/test_toolchain_request_envelope.sh
       - native/**
       - vendor/nginx/**
       - vendor/quickjs/**
@@ -79,6 +81,11 @@ jobs:
         run: |
           bash scripts/test_toolchain_project_files.sh "$PWD/build/ci/linux/project-files test" \
             2>&1 | tee build/ci/linux/logs/toolchain-project-files-test.log
+
+      - name: Test toolchain request correlation envelope
+        run: |
+          bash scripts/test_toolchain_request_envelope.sh "$PWD/build/ci/linux/request-envelope test" \
+            2>&1 | tee build/ci/linux/logs/toolchain-request-envelope-test.log
 
       - name: Build embedded Nginx
         run: |
@@ -195,6 +202,83 @@ jobs:
             sha256sum -- native/toolchain/files/qfli_project_files.h \
               native/toolchain/files/qfli_project_files.c "$output/libqfli_project_files_link_check.so"
           } 2>&1 | tee "build/ci/android/$TARGET_ABI/logs/project-files-cross-compile.log"
+
+      - name: Cross-compile two-ABI request envelope without execution
+        if: matrix.abi == 'arm64-v8a' || matrix.abi == 'x86_64'
+        run: |
+          case "$TARGET_ABI" in
+            arm64-v8a) triple=aarch64-linux-android ;;
+            x86_64) triple=x86_64-linux-android ;;
+            *) exit 2 ;;
+          esac
+          toolchain="$QFLI_ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64"
+          output="build/ci/android/$TARGET_ABI/request envelope compile"
+          mkdir -p -- "$output"
+          target=(--target="${triple}24" --sysroot="$toolchain/sysroot")
+          flags=(-std=c11 -Wall -Wextra -Wpedantic -Werror -Wstrict-prototypes
+            -Wmissing-prototypes -O1 -fPIE -I native/toolchain/json
+            -I native/toolchain/request)
+          {
+            printf 'Envelope compile/link only: ABI=%s NDK=%s API=24\n' "$TARGET_ABI" "$ANDROID_NDK_VERSION"
+            timeout --signal=TERM --kill-after=5s 60s \
+              "$toolchain/bin/clang" "${target[@]}" -dM -E -x c /dev/null \
+              > "$output/target-macros.txt"
+            timeout --signal=TERM --kill-after=5s 60s \
+              "$toolchain/bin/clang" "${target[@]}" "${flags[@]}" -E -P \
+              native/toolchain/request/qfli_request_envelope.c -o "$output/envelope.i"
+            for source in native/toolchain/json/qfli_json.c \
+                native/toolchain/request/qfli_request_envelope.c \
+                test/native/toolchain_request_envelope_abi_probe.c; do
+              object="$output/$(basename "$source" .c).o"
+              timeout --signal=TERM --kill-after=5s 60s \
+                "$toolchain/bin/clang" "${target[@]}" "${flags[@]}" -c "$source" -o "$object"
+            done
+            timeout --signal=TERM --kill-after=5s 30s \
+              "$toolchain/bin/clang" "${target[@]}" -fPIE -pie -Wl,--no-undefined \
+              -Wl,-z,max-page-size=16384 "$output/qfli_json.o" \
+              "$output/qfli_request_envelope.o" "$output/toolchain_request_envelope_abi_probe.o" \
+              -o "$output/request-envelope-link-check"
+            python3 - "$output" "$TARGET_ABI" "$toolchain/bin/llvm-readelf" <<'PY'
+          from pathlib import Path
+          import re
+          import subprocess
+          import sys
+
+          output, abi, readelf = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+          expected_macro, excluded_macro, machine = {
+              "arm64-v8a": ("__aarch64__", "__x86_64__", "AArch64"),
+              "x86_64": ("__x86_64__", "__aarch64__", "Advanced Micro Devices X86-64"),
+          }[abi]
+          macros = (output / "target-macros.txt").read_text(encoding="utf-8")
+          if not re.search(r"^#define " + expected_macro + r" 1$", macros, re.MULTILINE):
+              raise RuntimeError("Expected actual compiler target builtin")
+          if re.search(r"^#define " + excluded_macro + r"\b", macros, re.MULTILINE):
+              raise RuntimeError("Ambiguous compiler target")
+          preprocessed = (output / "envelope.i").read_text(encoding="utf-8")
+          selected = re.findall(
+              r'static\s+const\s+char\s+qfli_compiled_abi\s*\[\s*\]\s*=\s*"([^"]+)"\s*;',
+              preprocessed,
+          )
+          if selected != [abi]:
+              raise RuntimeError("Actual checker preprocessing selected the wrong ABI")
+          print(f"PASS: actual compiler {expected_macro}; checker selected {selected[0]}", flush=True)
+          for name in ("qfli_json.o", "qfli_request_envelope.o",
+                       "toolchain_request_envelope_abi_probe.o", "request-envelope-link-check"):
+              header = subprocess.check_output([readelf, "-hW", str(output / name)],
+                                               text=True, timeout=10)
+              print(f"=== {name} ===\n{header}", flush=True)
+              actual_class = re.search(r"^\s*Class:\s*(\S+)", header, re.MULTILINE)
+              actual_machine = re.search(r"^\s*Machine:\s*(.+)$", header, re.MULTILINE)
+              if (not actual_class or actual_class.group(1) != "ELF64" or
+                      not actual_machine or actual_machine.group(1).strip() != machine):
+                  raise RuntimeError("Wrong envelope probe ELF class or machine")
+          print(f"PASS: {abi} compile/link only; no Android execution", flush=True)
+          PY
+            sha256sum -- native/toolchain/json/qfli_json.h native/toolchain/json/qfli_json.c \
+              native/toolchain/request/qfli_request_envelope.h \
+              native/toolchain/request/qfli_request_envelope.c \
+              test/native/toolchain_request_envelope_abi_probe.c "$output/request-envelope-link-check"
+          } 2>&1 | tee "build/ci/android/$TARGET_ABI/logs/request-envelope-cross-compile.log"
 
       - name: Build Android Nginx
         run: |

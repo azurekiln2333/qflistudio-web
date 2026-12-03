@@ -281,3 +281,22 @@ p2 reviews read-only. p4 consumes the actual root-written header and retains
 only the four test paths. This supersedes the initial production assignment
 without changing the approved API. No local validation or source acceptance
 was substituted for hosted tests.
+
+## Envelope source review and hosted gate — December 4, 2026
+
+p4 delivered the four assigned test files. Root reviewed the complete source;
+p2 ACKed the Python corpus and shell wrapper, and p3 ACKed the C harness and
+actual-target Android probe. No concrete source blocker was found. The harness
+uses the real reader/parser/checker, destroys raw input before checking, counts
+stage calls, verifies exact borrowed token identities and independent document
+lifetimes, and detects library output through exact test-only framing. A46
+decoded package boundaries and correlation/semantic separation remain distinct
+from installed identity and future driver events.
+
+Root wires the Linux strict-C11/ASan/UBSan suite and actual NDK27/API24 arm64-v8a
+and x86_64 compile/link probes. The latter verify compiler builtins, the actual
+checker's preprocessed ABI constant and ELF class/machine without execution or
+shipping their outputs. No production test hook or selector is added. The
+previous production-only PR #6 checks do not cover these new tests. Exact-head
+hosted validation of this integration remains pending; no local build, test or
+analyzer ran.
