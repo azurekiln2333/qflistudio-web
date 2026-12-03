@@ -183,3 +183,11 @@ EINTR, mutation and failure cleanup without adding production hooks. A changed
 path after fd acquisition may fail or continue on the original safe inode;
 it must never read a replacement/outside file. Compile strict C11 with ASan
 and UBSan and run through the existing pull_request Native workflow only.
+
+The existing Android NDK 27.0.12077973/API-24 matrix must also compile and link
+the reader with strict C11 warnings and no undefined symbols. Linux behavior
+tests cannot establish Bionic header, stat-field or symbol compatibility. The
+isolated link-check shared object is not a driver or shipped native payload.
+Keep all existing matrix ABIs as compile coverage; this does not add armv7 to
+the future two-ABI extension. Retain the compile log and source hashes. Actual
+Android UID/search-only/SELinux/fdsan behavior remains a later runtime gate.

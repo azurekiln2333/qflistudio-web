@@ -291,3 +291,10 @@ failure, EINTR, short reads and observed metadata changes. Real mutation and
 pathname replacement cases require either failure or the original safe inode,
 with no reopened path, leaked fd/allocation or exposed bytes on failure.
 This helper gate does not establish Android UID or composed PRE/POST behavior.
+
+The existing Android matrix separately compiles/links this reader against the
+pinned NDK 27.0.12077973, API 24, without host test remapping or execution.
+Strict warnings and undefined symbols fail the step. Its isolated link-check
+DSO stays outside the explicit shipped native payload; keep only its diagnostic
+log/source hashes as evidence. This covers Bionic compile/link compatibility,
+not on-device ownership, search-only traversal, SELinux or fdsan behavior.
