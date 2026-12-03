@@ -3,11 +3,12 @@
 - [x] Read amendment 2 exact Git diff and verify design blob.
 - [x] Read amendment 3 exact objects, review receipt and canonical vectors.
 - [x] Archive rollout acceptance and its immutable main package receipt.
-- [ ] Complete rollout bookkeeping and final main checks.
-- [ ] Persist Android driver, OHOS receiver and producer research.
+- [x] Complete rollout bookkeeping and final main checks at rollout source.
+- [x] Persist Android driver, OHOS receiver and producer research.
 - [ ] Resolve section 10 handoff details with Next owner.
 - [ ] Review bounded implementation files and hosted tests.
-- [ ] Merge the reviewed Android Nginx output-directory PR after hosted checks.
+- [x] Merge the reviewed Android Nginx output-directory PR after hosted checks.
+- [ ] Merge the independent JSON syntax library after exact-head hosted checks.
 - [ ] Implement independent Android extension packaging and driver via PR.
 - [ ] Receive green Core codec/catalog/receiver source pin.
 - [ ] Integrate canonical capabilities and OHOS receiver adapter.
@@ -26,3 +27,30 @@ workflow described in design.md. Root reviews, commits, publishes the PR and
 tracks its exact-head checks. p2 reviews HTTP proof primitives; p3 and p5 finish
 the Android driver and producer research respectively. No local product
 validation runs.
+
+## Current slice — December 3, 2026
+
+PR #2 merged as `21baeac622a5dc2dcfe41e8a8725703fceb70fa9` after successful
+Cloud 47056344722, Native 47056344899 and App packages 47056345013 at head
+`d0fd17bf780fa416aa9cd2870d1d82c31ce8b5c6`. Its branch refs were removed and
+the detached worktree moved to
+`E:/MyNewProjects/Temp/ARecyclerBin/qflistudio-web-nginx-output-20261203`.
+
+Main evidence at that exact merge SHA: Cloud 47064773224 attempt 1, Native
+47064773381 attempt 1, Native OHOS 47069897703 attempt 1, Native Apple
+47069910306 attempt 1, and App packages 47064773406 attempt 2 all succeeded.
+App attempt 1 could not acquire a macOS arm64 hosted runner; the job had no
+steps. Attempt 2 acquired runner 1000011225, built and verified the DMG in
+job 144221115809, and uploaded artifact 15714257017. Other successful package
+jobs were carried from attempt 1. In particular Android original job
+144114179441 (attempt-2 API id 144221118567) ran nine wrapper regression tests
+successfully and built the APK on wrapper attempt 1 with exit 0. It was not
+rebuilt during the Actions rerun. The non-tag Release job remained skipped.
+These results establish this source's named hosted gates, not cross-app or
+distribution-signing acceptance.
+
+The current branch is `feat/toolchain-json-20261203`. p3 owns the two JSON
+library files, p4 the three tests, and root the native workflow/spec/task
+integration. The design's dated API decision supersedes older worker messages.
+No local validation ran. The new parser's hosted source, sanitizer and behavior
+checks are pending; this slice enables no cross-app capability.

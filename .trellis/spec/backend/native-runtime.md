@@ -227,3 +227,33 @@ the APK build and checks classification, backoff/exhaustion, per-attempt state,
 argv preservation and a real child's stdout/stderr and failed exit. These
 regressions do not establish an APK pass; the full build/verifier still must
 succeed. Repository throttling never justifies changing dependency pins.
+
+### 9. Independent toolchain JSON syntax
+
+`native/toolchain/json/qfli_json.h` exposes a C11 syntax library with conditional
+C++ linkage guards. `qfli_json_parse` accepts at most 65536 raw bytes and exactly
+one JSON value surrounded only by JSON whitespace. It checks UTF-8, escapes,
+surrogate pairs and duplicate decoded object keys at every depth. Number tokens
+retain their original lexemes. Escaped NUL stays length-aware decoded text.
+Envelope, correlation, lease and action semantics belong to later validators.
+
+The document owns flat preorder tokens and text independently of the input.
+Tokens carry `kind`, `parent` (`SIZE_MAX` at the root), exclusive subtree `end`,
+`text` and byte `length`. Object children alternate key strings and value
+subtrees. Every failed parse clears the output and releases partial allocations;
+allocation failure returns NO_MEMORY. Freeing null is valid; null-document
+counts are zero and null/out-of-range token lookups return null.
+
+Keep grammar traversal and duplicate-key sorting iterative, with input-bounded
+storage and no arbitrary lower nesting/key-count cap. Avoid quadratic scans of
+all earlier object keys. Separate document storage from parser scratch so a
+later parse or freeing another document cannot change live tokens/text.
+
+The Linux Native build job invokes `scripts/test_toolchain_json.sh` with an
+explicit output path, including spaces. Strict C11 warnings, ASan and UBSan
+apply to the library and test-only stdin harness. Tests cover token topology,
+Unicode/numeric syntax, decoded duplicates, NUL, deep/wide input, raw-byte caps,
+independent document lifetimes and deterministic allocation-failure cleanup.
+Allocator remapping belongs only to the test build, with no production hooks.
+Retain the suite log and require its actual hosted success before acceptance.
+This suite establishes no driver, APK, Next-UID, preview or OHOS receiver proof.
