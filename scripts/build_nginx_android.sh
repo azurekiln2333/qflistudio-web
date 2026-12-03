@@ -1,10 +1,23 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-abi="${1:?Usage: build_nginx_android.sh ABI NDK_ROOT}"
+if (( $# > 3 )); then
+  printf 'Usage: build_nginx_android.sh ABI NDK_ROOT [OUTPUT_DIR]\n' >&2
+  exit 2
+fi
+abi="${1:?Usage: build_nginx_android.sh ABI NDK_ROOT [OUTPUT_DIR]}"
 ndk="${2:?Pass the installed Android NDK root}"
+caller_dir="$PWD"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 version=1.31.6
+
+destination="$root/android/app/src/main/jniLibs/$abi"
+if (( $# == 3 )); then
+  destination="${3:?Output directory cannot be empty}"
+  if [[ "$destination" != /* ]]; then
+    destination="$caller_dir/$destination"
+  fi
+fi
 case "$abi" in
   arm64-v8a) triple=aarch64-linux-android; crossfile=64; arch=aarch64 ;;
   armeabi-v7a) triple=armv7a-linux-androideabi; crossfile=32; arch=arm ;;
@@ -73,7 +86,6 @@ fi
   --without-http_rewrite_module \
   --without-http_auth_basic_module
 make -j"${NGINX_BUILD_JOBS:-4}"
-destination="$root/android/app/src/main/jniLibs/$abi"
 mkdir -p "$destination"
 cp objs/nginx "$destination/libnginx_exec.so"
 printf 'Built native Nginx for %s: %s\n' "$abi" "$destination/libnginx_exec.so"

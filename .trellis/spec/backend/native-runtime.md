@@ -34,7 +34,7 @@ All builders resolve paths from the repo root and share the retained source at
 |--------|--------|--------|
 | Windows (prebuilt) | recorded in `vendor/nginx/SOURCE.json` | `assets/runtime/nginx/windows/nginx.exe` |
 | Linux / macOS | `scripts/build_nginx_desktop.sh <platform>` | `assets/runtime/nginx/<platform>/nginx` |
-| Android | `scripts/build_nginx_android.sh <abi> <NDK>` | `android/.../jniLibs/<abi>/libnginx_exec.so` |
+| Android | `scripts/build_nginx_android.sh <abi> <NDK> [OUTPUT_DIR]` | `<OUTPUT_DIR>/libnginx_exec.so`, default `android/.../jniLibs/<abi>/libnginx_exec.so` |
 | OHOS (embedded, shipped) | `scripts/build_nginx_embedded.sh ohos <out> <sdk-native-root> <abi>` → linked by `ohos/entry/src/main/cpp/CMakeLists.txt` | `libs/<abi>/libqfli_nginx_napi.so` |
 | OHOS (process, obsolete) | `scripts/build_nginx_ohos.sh <abi> <SDK>` | `libnginx_exec.so` — no longer shipped |
 | Linux / iOS / OHOS (embedded) | `scripts/build_nginx_embedded.sh <platform> <output> ...` | `libqfli_nginx.a` + `libqfli_nginx.so` |
@@ -43,6 +43,12 @@ All builders resolve paths from the repo root and share the retained source at
 
 Rules:
 
+- Android's optional output directory is resolved from the caller's working
+  directory before the builder changes directory. Two-argument application
+  calls retain the default per-ABI destination. Hosted native CI exercises a
+  relative destination containing a space, checks the nonempty output and
+  compares the staged bytes before existing ELF gates. Dynamic-section logs
+  are dependency-review evidence, not a DT_NEEDED allowlist assertion.
 - Android and OHOS process builds require `-Wl,-z,max-page-size=16384` and the
   `ohos_socket_compat.h` / Android socket compat patches.
 - The embedded build's forbidden-symbol gate (`fork`, `exec*`, `posix_spawn`,

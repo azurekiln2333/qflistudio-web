@@ -127,11 +127,16 @@ jobs:
 
       - name: Build Android Nginx
         run: |
-          bash scripts/build_nginx_android.sh "$TARGET_ABI" "$QFLI_ANDROID_NDK" \
+          nginx_output="build/ci/android/$TARGET_ABI/nginx output"
+          artifact_binary="build/ci/android/$TARGET_ABI/nginx/libnginx_exec.so"
+          bash scripts/build_nginx_android.sh "$TARGET_ABI" "$QFLI_ANDROID_NDK" "$nginx_output" \
             2>&1 | tee "build/ci/android/$TARGET_ABI/logs/nginx-build.log"
+          test -s "$nginx_output/libnginx_exec.so"
           mkdir -p "build/ci/android/$TARGET_ABI/nginx"
-          cp "android/app/src/main/jniLibs/$TARGET_ABI/libnginx_exec.so" \
-            "build/ci/android/$TARGET_ABI/nginx/libnginx_exec.so"
+          cp "$nginx_output/libnginx_exec.so" "$artifact_binary"
+          cmp -- "$nginx_output/libnginx_exec.so" "$artifact_binary"
+          sha256sum -- "$nginx_output/libnginx_exec.so" "$artifact_binary" \
+            | tee "build/ci/android/$TARGET_ABI/logs/nginx-copy-sha256.log"
 
       - name: Build Android QuickJS syntax bridge
         run: |
@@ -164,7 +169,8 @@ jobs:
               binary = source / relative
               header = subprocess.check_output([str(readelf), "-hW", str(binary)], text=True)
               segments = subprocess.check_output([str(readelf), "-lW", str(binary)], text=True)
-              print(f"=== {binary} ===\n{header}{segments}", flush=True)
+              dynamic = subprocess.check_output([str(readelf), "-dW", str(binary)], text=True)
+              print(f"=== {binary} ===\n{header}{segments}=== Dynamic section (dependency review) ===\n{dynamic}", flush=True)
               machine = re.search(r"^\s*Machine:\s*(.+)$", header, re.MULTILINE)
               elf_type = re.search(r"^\s*Type:\s*(\S+)", header, re.MULTILINE)
               entry = re.search(r"Entry point address:\s*(0x[0-9a-fA-F]+)", header)
