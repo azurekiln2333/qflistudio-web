@@ -1,6 +1,7 @@
 # Web implementation design
 
-Contract: Next `2ceb001003b4185b01544242116bb7fb0d07e1e4` (amendment 3).
+Contract: Next `bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd` (amendment 4).
+Earlier dated decisions retain the authority under which they were reviewed.
 
 The Android extension is separate from the Flutter Web app. The extension
 owns a real preview PIE driver and inventoried Nginx runtime. Next owns the
@@ -207,3 +208,23 @@ symbols in the reader object before linking. Keep optimization, fortify,
 sanitizers and the strict descriptor/allocation ledgers. No reader change is
 needed for this test-build defect. p4 owns the test header and wrapper correction;
 root owns records, review and hosted integration.
+
+## Amendment 4 receipt — December 4, 2026
+
+Read exact Next commit `bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd`, design
+blob `9ea3fe76c25afe3e007d338c06b15d4dd84892fc`, implement blob
+`5c3356c780153bfdceb9601bffd610b63ce3fe75`, and review-receipt blob
+`27c4f89bedd1c6d46b339a46710f60f7a3716728`. Decoded action engine,
+Archive.id and delivered artifact.id must fullmatch `[\x21-\x7e]{1,64}`.
+Count decoded bytes, preserve exact identity and never derive filesystem,
+URI or shell syntax from these IDs. Punctuation is valid; whitespace,
+controls, DEL, non-ASCII and more than 64 decoded bytes are invalid. Apply
+hosted A45 vectors when each Web capability/asset/artifact boundary exists.
+
+No request-envelope or PRE/POST rule changes. PackageName grammar remains
+pending its separate Next clarification. Closed schemas, canonical escaping,
+independent paths and advertised-engine membership remain unchanged. The
+separately accepted classifier is `3ae0f5b7648df0f3585cbdbb6fb2243b135383d2`.
+HTTP, preserved-binary acquisition and canonical ZIP/payload inventory drafts
+remain unadopted. This documentation pin supplies no green Core/Next runtime
+implementation, device or release evidence.

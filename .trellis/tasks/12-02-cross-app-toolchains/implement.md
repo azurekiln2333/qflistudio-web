@@ -2,6 +2,7 @@
 
 - [x] Read amendment 2 exact Git diff and verify design blob.
 - [x] Read amendment 3 exact objects, review receipt and canonical vectors.
+- [x] Read amendment 4 exact design, implement and review-receipt objects.
 - [x] Archive rollout acceptance and its immutable main package receipt.
 - [x] Complete rollout bookkeeping and final main checks at rollout source.
 - [x] Persist Android driver, OHOS receiver and producer research.
@@ -139,3 +140,8 @@ failed its exact mode-4600 assertion. Python wrote through a buffered stream,
 set the special mode, then flushed on close; the later write cleared setuid.
 Flush before fchmod so the requested mode is set after all data writes. Keep
 the exact stat assertion and unsafe-mode rejection; the full suite is pending.
+
+Amendment 4 supersedes the current documentation authority with Next `bd9a9e5`.
+Its A45 engine/archive/artifact checks belong to future implemented boundaries;
+they do not change this reader or the pending envelope packageName grammar.
+No new implementation acceptance follows from the contract receipt.

@@ -1,10 +1,11 @@
 # Web cross-app preview
 
 The user approved this follow-on task after product rollout. The authoritative
-Next contract is revision 1 amendment 3, commit
-`2ceb001003b4185b01544242116bb7fb0d07e1e4`, design blob
-`8117175f49c174d190b340e29d4851a4bc8dba34`. It adds canonical capability
-string bytes, queryModes, compiled-ABI equality and semantic-NUL validation.
+Next contract is revision 1 amendment 4, commit
+`bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd`, design blob
+`9ea3fe76c25afe3e007d338c06b15d4dd84892fc`. It specifies decoded opaque
+ASCII engine/archive/artifact IDs. Amendment 3's canonical capability string
+bytes, queryModes, compiled-ABI equality and semantic-NUL validation remain.
 Amendment 2 (`9e74ae6`) snapshot/lease rules and the OHOS/release-record
 boundaries remain unchanged. Read the exact Git object, not a moving
 working copy. Contract source lives in the Next repository under
