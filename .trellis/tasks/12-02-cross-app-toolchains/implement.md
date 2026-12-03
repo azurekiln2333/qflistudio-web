@@ -55,3 +55,24 @@ library files, p4 the three tests, and root the native workflow/spec/task
 integration. The design's dated API decision supersedes older worker messages.
 No local validation ran. The new parser's hosted source, sanitizer and behavior
 checks are pending; this slice enables no cross-app capability.
+
+## Owned-request implementation — December 3, 2026
+
+The next branch is `feat/toolchain-request-files-20261203`, based on the JSON
+candidate `51dfac5cbe07eccfd045fd72416a0acaaeb9d877`. PR #3's Linux native
+job 144275717101 in run 47112799030 passed strict compilation/sanitizers and
+the JSON corpus, including 40 allocation-failure ordinals. Its actual PR merge
+checkout was `c6af20b21bccc0a9d1a06c256c86b10ec7c79c47`, with base `21baeac`.
+This is PR evidence, not a new main acceptance record. App packaging at that
+candidate still awaits the hosted macOS capacity gate before merge.
+
+p2 supplied only the reader/header; p4 supplied only the three tests. Root and
+independent reviewers found no blocking source defect. Root wired the native
+Linux test step and spec. Readiness snapshots: header SHA-256
+`a6089756787aa07a4d89b7fd6cd41d49fc1412d6a2bb4dc50e74949aad3cdaaf`,
+implementation `3f390ae3a9259d5b5e096a5946be7e46d1d0b72ed9cc34b2846a8e1a7206afbb`,
+harness `cd773141a68c5e55881730969a738858e53487c1e24cf18af532f628028837ee`,
+Python `6ee85fe15e6daed692cb282d1918050f96d0cd18066d243342e28392dd1d86c1`,
+and shell `dc64d699071360d777d8cddaaeaf0548d72d4db5600b045fbfa4882cdd212d97`.
+These identify review inputs; hosted validation is pending. No local validation
+ran. Project/lease/driver/HTTP/Android-UID acceptance remains outside this slice.

@@ -257,3 +257,37 @@ independent document lifetimes and deterministic allocation-failure cleanup.
 Allocator remapping belongs only to the test build, with no production hooks.
 Retain the suite log and require its actual hosted success before acceptance.
 This suite establishes no driver, APK, Next-UID, preview or OHOS receiver proof.
+
+### 10. Owned toolchain request file
+
+`native/toolchain/files/qfli_request_files.h` exposes the private Linux/Android
+`qfli_request_read_owned` and null-safe `qfli_request_bytes_release` functions.
+The reader takes an explicit-length absolute component-canonical path, walks
+held O_PATH directory descriptors with no-follow/CLOEXEC flags, and opens the
+leaf once read-only/no-follow/nonblocking. Search-only system ancestors need
+not belong to the caller. The containing directory and regular exact-mode-0600
+file must belong to the actual process effective UID.
+
+Reject an oversized stat before read-buffer allocation, then read at most
+65537 bytes to enforce the 65536-byte cap including an EOF probe. Preserve raw
+bytes and safe empty input. Handle short reads and EINTR; compare the same
+file's identity, mode/owners, size, link count, mtime/ctime and actual bytes
+before publishing the result. Recheck the held parent and effective UID.
+Close each acquired fd once, including error paths; never retry Linux close
+after EINTR. Failure clears output and releases partial allocations. The
+caller owns successful bytes and must release them before reusing the result.
+
+Do not parse JSON or emit driver events here. Caller-owned modes/descriptors
+do not prove Next snapshot provenance or malicious same-UID immutability.
+No arbitrary ancestor mode, session-name grammar or project-entry restrictions
+belong to request acquisition. Project entry, assets and output paths have
+their own later contracts.
+
+The hosted native Linux gate compiles strict C11 with ASan/UBSan and runs real
+non-root fixtures, including privileged setup of wrong-owner objects and
+root-owned search-only ancestors inside its explicit output directory. These
+fixtures are mandatory. Test-object-only remapping injects syscall/allocation
+failure, EINTR, short reads and observed metadata changes. Real mutation and
+pathname replacement cases require either failure or the original safe inode,
+with no reopened path, leaked fd/allocation or exposed bytes on failure.
+This helper gate does not establish Android UID or composed PRE/POST behavior.
