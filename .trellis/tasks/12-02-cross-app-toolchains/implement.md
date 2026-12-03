@@ -227,3 +227,11 @@ binding is Next's separate check. The proposed ceiling is not treated as a
 universal Android API-29 fact or the release-record testApk limit. ACK was sent
 to Next w6D:p1. A4 remains current until an immutable amendment is frozen; this
 review authorizes no implementation or acceptance claim.
+
+PR #5 Native 47196852906, Linux job 144577287634, compiled the new helper and
+harness and passed the six-wrapper symbol audit at `aa1df26`. Python fixture
+fingerprinting then passed a bytes path to pathlib.Path, which rejects bytes.
+Use the built-in binary open, which preserves the bytes pathname, to read the
+fixture checksum. No production behavior or assertion is changed. The reader
+and JSON gates passed earlier in that same job; project runtime acceptance is
+still pending.

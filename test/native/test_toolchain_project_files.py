@@ -130,7 +130,8 @@ def fingerprint(root):
                 metadata.st_uid, metadata.st_gid, metadata.st_nlink,
                 metadata.st_size, metadata.st_mtime_ns, metadata.st_ctime_ns]
         if stat.S_ISREG(metadata.st_mode):
-            item.append(hashlib.sha256(Path(path).read_bytes()).hexdigest())
+            with open(path, "rb") as source:
+                item.append(hashlib.sha256(source.read()).hexdigest())
         elif stat.S_ISLNK(metadata.st_mode):
             item.append(os.readlink(path))
         result[relative] = tuple(item)
