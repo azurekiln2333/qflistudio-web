@@ -10,7 +10,7 @@
 - [ ] Review bounded implementation files and hosted tests.
 - [x] Merge the reviewed Android Nginx output-directory PR after hosted checks.
 - [x] Merge the independent JSON syntax library after exact-head hosted checks.
-- [ ] Merge the owned-request reader after exact-head hosted checks.
+- [x] Merge the owned-request reader after exact-head hosted checks.
 - [ ] Implement independent Android extension packaging and driver via PR.
 - [ ] Receive green Core codec/catalog/receiver source pin.
 - [ ] Integrate canonical capabilities and OHOS receiver adapter.
@@ -183,3 +183,47 @@ Their present-tense authority wording describes the original review time,
 not a replacement for the current amendment-4 PRD/design/task pin.
 The `request-parser-corpus.md` malformed-packageName row is a pending category,
 not an executable spelling predicate; Next must supply the exact grammar.
+
+## Reader merge and project source receipt — December 4, 2026
+
+PR #4 head `ad59c369cd6184b9affd7618044476ddec37b59f` passed all five
+workflows: Cloud 47169652862, Native 47169652974, OHOS 47169652926,
+App 47169653179 attempt 1 and Apple 47169652976 attempt 2. Apple's first
+attempt could not acquire a macOS arm64 runner; job 144479191285 had runner
+0 and no steps. Attempt 2 job 144555564914 acquired runner 1000012720 and
+passed every step at 20:06:51–20:07:38 UTC on December 3. The other four
+successful Apple jobs were carried from attempt 1. App's eight source/package
+jobs executed successfully; its non-tag release publication remained skipped.
+
+Root merged as `8d5cac3651e7417e1ce1bd878bb02784e7b5eec8`, deleted both
+reader branch refs and moved its detached worktree into ARecyclerBin. All five
+main workflows triggered automatically: Cloud 47193441209, Native 47193440875,
+OHOS 47193441198, Apple 47193441197 and App 47193441189. They are pending;
+PR success is not substituted for final-main results.
+
+Project-files draft PR #5 now targets main. After p2's upstream interruption,
+root took ownership of its production header/source, committed as `d105ae4`.
+p2 and p3 review read-only; p4 still owns the four test files. This supersedes
+the initial implementation ownership in the decision document, without changing
+the approved API. Root merged main normally; no pushed history was rewritten.
+
+Root and p2 reviewed the new project source and workflow by inspection. No
+blocking source defect was found; actual hosted compilation and behavior are
+still required. The p4 corpus uses six object-only syscall remaps, measured
+error/EINTR and paired cleanup injection, actual process-fd accounting and
+retained descriptor/content checks. Mandatory fixtures cover exact path limits,
+real ownership/readability, search-only ancestors, special files, and held-inode
+replacement. No local build/test/analyzer ran.
+
+## Package grammar proposal review — December 4, 2026
+
+Root and p2 ACK reviewed proposal
+`7e6dacc838b65684c2ccd0f4798c0a7558431b9f`, draft blob
+`b5b1e9b17f6ff60d460edea6b973b03b731ac970`. Its complete decoded ASCII
+segment grammar and explicit 3..223-byte ceiling preserve the frozen syntax,
+snapshot-identity and accepted-lease correlation split. A syntactically valid
+other package remains correlatable and is echoed exactly; catalog/installed
+binding is Next's separate check. The proposed ceiling is not treated as a
+universal Android API-29 fact or the release-record testApk limit. ACK was sent
+to Next w6D:p1. A4 remains current until an immutable amendment is frozen; this
+review authorizes no implementation or acceptance claim.
