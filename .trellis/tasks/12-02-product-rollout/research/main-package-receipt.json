@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "receipt_type": "exact-main-package-acceptance",
+  "repository": "azurekiln2333/qflistudio-web",
+  "workflow_run": {
+    "name": "App packages",
+    "id": 46880290872,
+    "attempt": 1,
+    "event": "push",
+    "branch": "main",
+    "conclusion": "success",
+    "url": "https://github.com/azurekiln2333/qflistudio-web/actions/runs/46880290872"
+  },
+  "source": {
+    "commit": "44b811ce8a1bd64e0586e8bbe82e6749db8f05ad",
+    "checkout_commit": "44b811ce8a1bd64e0586e8bbe82e6749db8f05ad",
+    "package_version": "1.0.0-44b811c",
+    "core_commit": "b756b2eaf9fb941d6bdad30a7ba4262d7341e2ce",
+    "flutter_tag": "3.41.10-ohos-1.0.0",
+    "flutter_peeled_commit": "244a0e8abb3085e8675589b13e219af8c41cb7aa",
+    "dart_version": "3.11.5"
+  },
+  "main_workflows": [
+    {
+      "name": "Cloud checks",
+      "run_id": 46880290645,
+      "attempt": 1,
+      "event": "push",
+      "branch": "main",
+      "source_commit": "44b811ce8a1bd64e0586e8bbe82e6749db8f05ad",
+      "conclusion": "success",
+      "url": "https://github.com/azurekiln2333/qflistudio-web/actions/runs/46880290645"
+    },
+    {
+      "name": "Native build",
+      "run_id": 46880290643,
+      "attempt": 1,
+      "event": "push",
+      "branch": "main",
+      "source_commit": "44b811ce8a1bd64e0586e8bbe82e6749db8f05ad",
+      "conclusion": "success",
+      "url": "https://github.com/azurekiln2333/qflistudio-web/actions/runs/46880290643"
+    },
+    {
+      "name": "Native OHOS build",
+      "run_id": 46880290631,
+      "attempt": 1,
+      "event": "push",
+      "branch": "main",
+      "source_commit": "44b811ce8a1bd64e0586e8bbe82e6749db8f05ad",
+      "conclusion": "success",
+      "url": "https://github.com/azurekiln2333/qflistudio-web/actions/runs/46880290631"
+    },
+    {
+      "name": "Native Apple build",
+      "run_id": 46880290585,
+      "attempt": 1,
+      "event": "push",
+      "branch": "main",
+      "source_commit": "44b811ce8a1bd64e0586e8bbe82e6749db8f05ad",
+      "conclusion": "success",
+      "url": "https://github.com/azurekiln2333/qflistudio-web/actions/runs/46880290585"
+    },
+    {
+      "name": "App packages",
+      "run_id": 46880290872,
+      "attempt": 1,
+      "event": "push",
+      "branch": "main",
+      "source_commit": "44b811ce8a1bd64e0586e8bbe82e6749db8f05ad",
+      "conclusion": "success",
+      "url": "https://github.com/azurekiln2333/qflistudio-web/actions/runs/46880290872"
+    }
+  ],
+  "packages": [
+    {
+      "platform": "android",
+      "architecture": ["arm64-v8a", "armeabi-v7a", "x86_64"],
+      "job_id": 143472947546,
+      "job_name": "Android APK",
+      "job_conclusion": "success",
+      "artifact": {
+        "name": "app-package-android",
+        "id": 15605432664,
+        "container_bytes": 43540045,
+        "container_sha256": "f45f3da683963b790d4c58e9828e3a66ccb2b935ce2e284f51838b72a181717a"
+      },
+      "files": [
+        {
+          "name": "qfli-webforge-1.0.0-44b811c-android.apk",
+          "bytes": null,
+          "sha256": "7e782b98bbb5243f325b4794e2269bab3a8196c664a981b358f9620a811e3de8"
+        }
+      ],
+      "identity": "com.azurekiln.qfli.webforge",
+      "signing": "Debug key; not distribution-signed.",
+      "verification": "All three ABI runtimes and required package members passed hosted verification."
+    },
+    {
+      "platform": "ios",
+      "architecture": ["arm64"],
+      "job_id": 143472947536,
+      "job_name": "iOS unsigned IPA",
+      "job_conclusion": "success",
+      "artifact": {
+        "name": "app-package-ios",
+        "id": 15608741482,
+        "container_bytes": 16199084,
+        "container_sha256": "b8f35930f081c0ce39c42ad63bc824ab0179da21dc3020e498c269284e2bd050"
+      },
+      "files": [
+        {
+          "name": "qfli-webforge-1.0.0-44b811c-ios.ipa",
+          "bytes": null,
+          "sha256": "1343f26cd0a67ae07df26dd4f4bb4d27fd8acf66dc1dfa55ac8dc396c1ec796f"
+        }
+      ],
+      "signing": "Unsigned; requires signing before device installation.",
+      "verification": "Hosted package-content verification passed for arm64."
+    },
+    {
+      "platform": "ohos",
+      "architecture": ["arm64-v8a application runtime"],
+      "job_id": 143472947558,
+      "job_name": "OHOS arm64 unsigned HAP and APP",
+      "job_conclusion": "success",
+      "artifact": {
+        "name": "app-package-ohos",
+        "id": 15606281306,
+        "container_bytes": 76468290,
+        "container_sha256": "80f6207884f6896f4f371f295f1b4cf1a50788230876f3762441466fcb2a42b8"
+      },
+      "files": [
+        {
+          "name": "qfli-webforge-1.0.0-44b811c-ohos-arm64.hap",
+          "bytes": 54008732,
+          "sha256": "bfe6a61a94bdcfce6d4728c2fe513c33a68bfebda61291915a79c73d3c521aa3"
+        },
+        {
+          "name": "qfli-webforge-1.0.0-44b811c-ohos-arm64.app",
+          "bytes": 22457943,
+          "sha256": "f35cb7b45bd10f9654076eb2d234d8653664bd37a6c1a36185280cb56ffd1f81"
+        }
+      ],
+      "signing": "Both HAP and APP are unsigned; central signing remains separate.",
+      "identity": "com.azurekiln.qfli.web",
+      "verification": "Verifier regression suite ran 27 tests: OK, skipped=1 (Windows-only descendant-wait case on Linux). Verified arm64-v8a runtime, APP/HAP identity and byte correspondence for 53 nested payload files. x86_64 contains dependency-only libraries; no application runtime is claimed."
+    },
+    {
+      "platform": "linux",
+      "architecture": ["x86_64"],
+      "job_id": 143472947414,
+      "job_name": "Linux x86_64 bundle and deb",
+      "job_conclusion": "success",
+      "artifact": {
+        "name": "app-package-linux",
+        "id": 15604398099,
+        "container_bytes": 58822897,
+        "container_sha256": "78ad450fa992c75714e1859c4a07770c74a9afb0cdcfea94ebf40491fe81003c"
+      },
+      "files": [
+        {
+          "name": "qfli-webforge-1.0.0-44b811c-linux-x86_64.tar.gz",
+          "bytes": null,
+          "sha256": "ad43354998e3754d26348dde0160eb5de03704466ee0a3bfc2e296bb7f3923b8"
+        },
+        {
+          "name": "qfli-webforge-1.0.0-44b811c-linux-x86_64.deb",
+          "bytes": 25727172,
+          "sha256": "8722d4a2253d0cb918b8cc15d63d865f12e3ffac5904ae265aec42e744982666"
+        }
+      ],
+      "signing": "Not signed.",
+      "verification": "Both outputs passed package-content verification; 48 Debian payload files matched the tar.gz payload byte for byte."
+    },
+    {
+      "platform": "windows",
+      "architecture": ["x86_64"],
+      "job_id": 143472947552,
+      "job_name": "Windows x86_64 exe and zip",
+      "job_conclusion": "success",
+      "artifact": {
+        "name": "app-package-windows",
+        "id": 15604593083,
+        "container_bytes": 48551633,
+        "container_sha256": "aea661c7d210800310eb42fcadd188d2ad00edb1ff3db28726d431a35282e010"
+      },
+      "files": [
+        {
+          "name": "qfli-webforge-1.0.0-44b811c-windows-x86_64.zip",
+          "bytes": null,
+          "sha256": "3dedde15356356408c575231423c12d5e2f9855543b180774f157f24fac3c6a2"
+        },
+        {
+          "name": "qfli-webforge-1.0.0-44b811c-windows-x86_64-setup.exe",
+          "bytes": null,
+          "sha256": "4e2fbd75ea692a850de65bde5b28b63ea77f4d1e42e54a61e12d768b13068959"
+        }
+      ],
+      "signing": "Installer is unsigned; no Authenticode signature.",
+      "verification": "Six Windows installer cleanup regression tests passed. The installed payload matched 47 files byte for byte, and uninstall exited 0."
+    },
+    {
+      "platform": "macos",
+      "architecture": ["arm64"],
+      "job_id": 143472947676,
+      "job_name": "macOS arm64 dmg",
+      "job_conclusion": "success",
+      "artifact": {
+        "name": "app-package-macos",
+        "id": 15606573749,
+        "container_bytes": 19877631,
+        "container_sha256": "4936f22f3f72b0f58726862f656a9a1b69e7c1926ba0f57d6005169d90abac43"
+      },
+      "files": [
+        {
+          "name": "qfli-webforge-1.0.0-44b811c-macos-arm64.dmg",
+          "bytes": null,
+          "sha256": "489fe961a09d670c4577b20cefc48a89a9a83b6541a7a46897ac728a120b2a97"
+        }
+      ],
+      "signing": "Ad-hoc signature; not notarized.",
+      "verification": "Hosted verification passed for the arm64 app bundle and DMG; the mounted app payload matched 76 files byte for byte."
+    }
+  ],
+  "evidence_sources": [
+    "GET repos/azurekiln2333/qflistudio-web/actions/runs/46880290872/attempts/1",
+    "GET repos/azurekiln2333/qflistudio-web/actions/runs/46880290872/attempts/1/jobs?per_page=100",
+    "GET repos/azurekiln2333/qflistudio-web/actions/runs/46880290872/artifacts?per_page=100",
+    "GET repos/azurekiln2333/qflistudio-web/actions/jobs/{job_id}/logs for each producing job"
+  ],
+  "limitations": [
+    "Individual package byte counts are null where hosted logs did not expose exact values. Rounded build sizes and artifact-container sizes are not used as package-file sizes.",
+    "The version-tag GitHub Release job was skipped for this main push. This receipt covers package outputs, not release publication.",
+    "Distribution signing, provisioning, notarization, store submission and device acceptance are not established by these package checks.",
+    "No local builds, tests, linters, analyzers, dependency installs or artifact downloads were run. No downloaded binaries or raw logs are included in this receipt."
+  ]
+}
