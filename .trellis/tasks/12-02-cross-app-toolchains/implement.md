@@ -131,3 +131,11 @@ so this is not evidence of eight missing compiled references. Root separates
 bounded nm execution from parsing, prints its exact status/raw output, and
 allows 60 seconds. The eight required references and bypass rejection remain
 unchanged; hosted confirmation remains pending.
+
+Native run 47166007314 at head `3b4c71a`, Linux job 144466160951,
+passed all eight wrapper-symbol checks and the reader's 34 measured failure
+ordinals, 32 EINTR ordinals and 64 read/release cycles. The next fixture setup
+failed its exact mode-4600 assertion. Python wrote through a buffered stream,
+set the special mode, then flushed on close; the later write cleared setuid.
+Flush before fchmod so the requested mode is set after all data writes. Keep
+the exact stat assertion and unsafe-mode rejection; the full suite is pending.

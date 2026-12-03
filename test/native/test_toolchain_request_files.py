@@ -58,6 +58,9 @@ def write_file(path, payload, mode=0o600):
     descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC, 0o600)
     with os.fdopen(descriptor, "wb") as stream:
         stream.write(payload)
+        # Finish buffered writes before setting special bits: a later write
+        # clears setuid on the hosted non-root fixture.
+        stream.flush()
         os.fchmod(stream.fileno(), mode)
     return path
 
