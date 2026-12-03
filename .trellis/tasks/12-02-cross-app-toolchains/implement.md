@@ -76,3 +76,16 @@ Python `6ee85fe15e6daed692cb282d1918050f96d0cd18066d243342e28392dd1d86c1`,
 and shell `dc64d699071360d777d8cddaaeaf0548d72d4db5600b045fbfa4882cdd212d97`.
 These identify review inputs; hosted validation is pending. No local validation
 ran. Project/lease/driver/HTTP/Android-UID acceptance remains outside this slice.
+
+## Reader hosted diagnosis — December 4, 2026
+
+Native run 47135915811 at PR #4 head `903c1c6` failed in Linux job
+144357844470 on the first empty-file fixture. The reader test harness reported
+an unowned descriptor at close; source tracing found no production double-close.
+Root approved diagnostics in the test harness and wrapper: print the failing
+descriptor and acquisition ledger, the library object's undefined symbols,
+and compiler/header feature macros on the hosted runner. Preserve the fatal
+assertion, optimization and sanitizers. No library change is justified before
+this evidence distinguishes wrapper bypass from incorrect descriptor cleanup.
+All three Android reader compile/link probes passed at that same head; they
+do not establish Linux behavior or Android runtime acceptance.

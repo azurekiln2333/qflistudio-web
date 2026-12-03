@@ -359,6 +359,16 @@ int qfli_test_close(int descriptor) {
     injection injected = observe(OP_CLOSE);
     size_t index = descriptor_index(descriptor);
     if (index == SIZE_MAX) {
+        fprintf(stderr,
+                "request-files close diagnostic: fd=%d close_ordinal=%zu "
+                "open_calls=%zu openat_calls=%zu leaf_opens=%zu ledger=[",
+                descriptor, calls[OP_CLOSE], calls[OP_OPEN],
+                calls[OP_OPENAT], leaf_opens);
+        for (size_t entry = 0; entry < descriptor_count; ++entry) {
+            fprintf(stderr, "%s%d", entry == 0 ? "" : ",",
+                    descriptors[entry]);
+        }
+        fputs("]\n", stderr);
         fatal("close retried or used an unowned descriptor");
     }
     --descriptor_count;

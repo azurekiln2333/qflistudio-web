@@ -27,6 +27,19 @@ timeout --signal=TERM --kill-after=5s 60s \
   -Dgeteuid=qfli_test_geteuid -Dmalloc=qfli_test_malloc -Dfree=qfli_test_free \
   -c "$root/native/toolchain/files/qfli_request_files.c" \
   -o "$output/qfli_request_files_test.o"
+echo "Reader test compiler:"
+timeout --signal=TERM --kill-after=5s 10s "$compiler" --version
+echo "Reader library object undefined symbols:"
+timeout --signal=TERM --kill-after=5s 10s \
+  nm -u "$output/qfli_request_files_test.o"
+echo "Reader test feature and remap macros:"
+timeout --signal=TERM --kill-after=5s 30s \
+  "$compiler" "${flags[@]}" \
+  -Dopen=qfli_test_open -Dopenat=qfli_test_openat \
+  -Dfstat=qfli_test_fstat -Dread=qfli_test_read -Dclose=qfli_test_close \
+  -Dgeteuid=qfli_test_geteuid -Dmalloc=qfli_test_malloc -Dfree=qfli_test_free \
+  -dM -E "$root/native/toolchain/files/qfli_request_files.c" \
+  | awk '/^#define (_GNU_SOURCE|_FORTIFY_SOURCE|_FILE_OFFSET_BITS|_LARGEFILE_SOURCE|_LARGEFILE64_SOURCE|_TIME_BITS|__USE_|__GLIBC|__REDIRECT|__ASMNAME|__OPTIMIZE__|open |openat |fstat |read |close |geteuid |malloc |free )/'
 timeout --signal=TERM --kill-after=5s 60s \
   "$compiler" "${flags[@]}" \
   -c "$root/test/native/toolchain_request_files_harness.c" \
