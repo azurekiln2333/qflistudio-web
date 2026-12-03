@@ -15,12 +15,16 @@
   "branch": "ci/product-rollout-20261202",
   "base_branch": "main",
   "worktree_path": null,
-  "commit": null,
+  "commit": "44b811ce8a1bd64e0586e8bbe82e6749db8f05ad",
   "pr_url": "https://github.com/azurekiln2333/qflistudio-web/pull/1",
   "subtasks": [],
   "children": [],
   "parent": null,
   "relatedFiles": [],
-  "notes": "",
-  "meta": {}
+  "notes": "PR 1 merged; exact-main five-workflow acceptance recorded. Final bookkeeping-head CI is tracked separately before final delivery.",
+  "meta": {
+    "acceptedSourceSha": "44b811ce8a1bd64e0586e8bbe82e6749db8f05ad",
+    "acceptedRuns": [46880290645, 46880290643, 46880290631, 46880290585, 46880290872],
+    "runAttempt": 1
+  }
 }

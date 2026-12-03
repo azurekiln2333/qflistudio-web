@@ -8,11 +8,11 @@
 - [x] Audit UI/localization and commit required changes.
 - [x] Add unsigned OHOS APP output, Android release contract and manifest.
 - [x] Ensure build/test pull_request triggers and cancel superseded runs.
-- [ ] Verify all package repairs on the final PR candidate.
+- [x] Verify all package repairs on the final PR candidate.
 - [x] Publish coherent implementation commits through PR 1; keep fixes incremental.
-- [ ] Review and track all PR jobs to success, then merge.
-- [ ] Reconcile branches, worktrees and PRs; recycle temporary material.
-- [ ] Verify latest main workflows and record final evidence and specification.
+- [x] Review and track all PR jobs to success, then merge.
+- [x] Reconcile branches, worktrees and PRs; recycle temporary material.
+- [x] Verify main 44b811c workflows and record final evidence and specification.
 - [x] Rewrite three user READMEs and move developer notes; commit each file.
 
 ## Ownership
@@ -27,6 +27,10 @@
 All workers read applicable specs. No local product execution, installs,
 artifact downloads, file deletion, Git mutation or nested worker dispatch.
 Root handles completed changes individually with Conventional Commits.
+
+Accepted source: `44b811ce8a1bd64e0586e8bbe82e6749db8f05ad`, PR 1.
+All five exact-main workflows succeeded; see `research/preflight.md` and the
+main package receipt. Root follows final bookkeeping-head CI separately.
 
 ## Validation
 

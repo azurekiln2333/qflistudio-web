@@ -133,3 +133,74 @@ qflistudio-web-ohos-research-20261202 and qflistudio-web-rollout-20261202.
 Only root will reconcile refs and move accepted temporary material to
 ARecyclerBin. The user icon remains untouched. Cross-app implementation awaits
 an explicit contract freeze from the next coordinator.
+
+## Accepted rollout source — recorded 2026-12-03
+
+PR 1 merged at `2026-12-02T12:21:30Z` as
+`44b811ce8a1bd64e0586e8bbe82e6749db8f05ad`. Its reviewed head was
+`62bfe70a96cc3d04539ae5ca21070688fd98efc6`. App run `46821215053`
+attempt 1 failed only Android dependency resolution before application
+compilation. Root reran failed jobs without a source change; attempt 2's
+Android job `143436894249` succeeded and the run concluded success. The other
+successful platform jobs remained attempt-1 evidence. PR packages used the
+synthetic checkout `621d6871dd87369a8e3a0ebdb059241c383e613a`; they are not
+substituted for the main package receipt below.
+
+The five fresh main runs below all report event `push`, branch `main`, attempt
+1 and exact source `44b811ce8a1bd64e0586e8bbe82e6749db8f05ad`:
+
+| Workflow | Run ID | Conclusion |
+| --- | --- | --- |
+| Cloud checks | 46880290645 | success |
+| Native build | 46880290643 | success |
+| Native OHOS build | 46880290631 | success |
+| Native Apple build | 46880290585 | success |
+| App packages | 46880290872 | success |
+
+The App run produced all six platform sets and nine package files. Exact
+filenames, package SHA-256 values, available individual sizes, artifact IDs,
+container sizes/digests, producing jobs and signing boundaries are preserved
+in [the main package receipt](main-package-receipt.json). A null package size
+means the streamed log did not expose it; artifact container size is separate.
+No artifact archive was downloaded locally.
+
+All package jobs resolved Core `b756b2eaf9fb941d6bdad30a7ba4262d7341e2ce`
+and Flutter tag `3.41.10-ohos-1.0.0` to peeled commit
+`244a0e8abb3085e8675589b13e219af8c41cb7aa`. Windows job `143472947552`
+ran six installer cleanup regressions successfully, matched 47 installed
+payload files and completed uninstall/strict cleanup. OHOS job `143472947558`
+verified both unsigned outputs and matched 53 nested HAP payload files.
+Android used its debug certificate. iOS/OHOS/Windows/Linux remain unsigned;
+macOS is ad-hoc and not notarized. The tag-only release job was skipped.
+These results do not claim distribution signing, store or device acceptance.
+
+Root fast-forwarded local main, removed the merged local/remote branch refs
+`ci/product-rollout-20261202` and `docs/user-readmes-20261202`, and verified
+main/origin-main only with no open PR. The symbolic `origin/HEAD` points to
+`origin/main`. Origin has one fetch and one push URL, both
+`https://github.com/azurekiln2333/qflistudio-web.git`.
+
+Preserved material under `E:/MyNewProjects/Temp/ARecyclerBin/`:
+
+- `qflistudio-web-readme-20261202` (detached worktree).
+- `qflistudio-web-claude-rules-20261202` (detached worktree).
+- `qflistudio-web-ohos-research-20261202` (source research and historical log).
+- `qflistudio-web-rollout-20261202` (publication text).
+
+The primary workspace remains in place. The user's untracked
+`icon/QFLIWebForge.png` is preserved and excluded from commits. No local
+product validation, dependency install, artifact download or file deletion
+was used for this closeout.
+
+README delivery commits remain separate:
+
+- `README.md`: `03e307027e7f0275f0211d149b49aac6a08dcd7e`.
+- `docs/README.zh-CN.md`: `743029e52810b5f5d9287cf623ff8548604d892c`.
+- `docs/README.zh-TW.md`: `3adc190f471e8a44f57e35711ca12fd968f6e49e`.
+- `docs/development.md`: `8e1909358510f990d8c3abdd16fbc2afa0b81c02`,
+  followed by the recorded link corrections and integration.
+
+The source acceptance above is immutable. Documentation/bookkeeping commits
+require their own Cloud run and final manual dispatch of path-filtered
+workflows; their results must be read at the resulting exact main SHA.
+Cross-app work is a separate task governed by the new frozen Next contract.
