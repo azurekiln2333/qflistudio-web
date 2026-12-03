@@ -159,15 +159,18 @@ jobs:
           build-native: 'false'
           precache: --android
 
+      - name: Check Android build retry regressions
+        run: python3 -B scripts/ci/test_run_android_build.py
+
       - name: Build release APK
         run: |
-          set -o pipefail
           # Gradle compiles the QuickJS syntax bridge through
           # android/app/build.gradle.kts externalNativeBuild, so the APK gets a
           # fresh libqfli_web_syntax.so for every ABI listed here.
-          flutter build apk --release \
-            --target-platform android-arm,android-arm64,android-x64 \
-            2>&1 | tee build/ci/logs/android-build.log
+          python3 -B scripts/ci/run_android_build.py \
+            --log build/ci/logs/android-build.log -- \
+            flutter build apk --release \
+            --target-platform android-arm,android-arm64,android-x64
 
       - name: Verify and stage APK
         run: |

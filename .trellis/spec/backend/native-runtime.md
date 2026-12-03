@@ -34,7 +34,7 @@ All builders resolve paths from the repo root and share the retained source at
 |--------|--------|--------|
 | Windows (prebuilt) | recorded in `vendor/nginx/SOURCE.json` | `assets/runtime/nginx/windows/nginx.exe` |
 | Linux / macOS | `scripts/build_nginx_desktop.sh <platform>` | `assets/runtime/nginx/<platform>/nginx` |
-| Android | `scripts/build_nginx_android.sh <abi> <NDK>` | `android/.../jniLibs/<abi>/libnginx_exec.so` |
+| Android | `scripts/build_nginx_android.sh <abi> <NDK> [OUTPUT_DIR]` | `<OUTPUT_DIR>/libnginx_exec.so`, default `android/.../jniLibs/<abi>/libnginx_exec.so` |
 | OHOS (embedded, shipped) | `scripts/build_nginx_embedded.sh ohos <out> <sdk-native-root> <abi>` → linked by `ohos/entry/src/main/cpp/CMakeLists.txt` | `libs/<abi>/libqfli_nginx_napi.so` |
 | OHOS (process, obsolete) | `scripts/build_nginx_ohos.sh <abi> <SDK>` | `libnginx_exec.so` — no longer shipped |
 | Linux / iOS / OHOS (embedded) | `scripts/build_nginx_embedded.sh <platform> <output> ...` | `libqfli_nginx.a` + `libqfli_nginx.so` |
@@ -43,6 +43,12 @@ All builders resolve paths from the repo root and share the retained source at
 
 Rules:
 
+- Android's optional output directory is resolved from the caller's working
+  directory before the builder changes directory. Two-argument application
+  calls retain the default per-ABI destination. Hosted native CI exercises a
+  relative destination containing a space, checks the nonempty output and
+  compares the staged bytes before existing ELF gates. Dynamic-section logs
+  are dependency-review evidence, not a DT_NEEDED allowlist assertion.
 - Android and OHOS process builds require `-Wl,-z,max-page-size=16384` and the
   `ohos_socket_compat.h` / Android socket compat patches.
 - The embedded build's forbidden-symbol gate (`fork`, `exec*`, `posix_spawn`,
@@ -205,3 +211,19 @@ recording evidence; historical builds cannot prove a later source revision.
 Wrong: unconditionally call `wslpath` for a Linux SDK, hardcode host `nm`, or assume
 `sdkmanager` is on PATH. Correct: choose path conversion by compiler/host, honor
 `AR`/`NM`, and use the installed Android command-line-tools path.
+
+### 8. Hosted Android repository throttling
+
+The APK job invokes `scripts/ci/run_android_build.py --log PATH -- COMMAND...`
+with the unchanged Flutter argv. Only a same-line Gradle GET/HEAD failure for
+`repo.maven.apache.org/maven2/` or `plugins.gradle.org/m2/`, explicitly followed
+by HTTP status 429, enables retry. Use three total attempts with 30 and 90
+second delays. Every attempt must independently qualify; a later compiler
+failure stops immediately. Exhaustion returns the last build's exit code.
+
+Keep streamed combined output, separate attempt logs and the aggregate log in
+the hosted logs artifact. `scripts/ci/test_run_android_build.py` runs before
+the APK build and checks classification, backoff/exhaustion, per-attempt state,
+argv preservation and a real child's stdout/stderr and failed exit. These
+regressions do not establish an APK pass; the full build/verifier still must
+succeed. Repository throttling never justifies changing dependency pins.

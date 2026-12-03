@@ -38,3 +38,22 @@ The HTTP proposal at Next `0e3f184` remains unfrozen. The Next owner accepted
 the foreign-listener spoofing blocker and is revising a challenge-only proof.
 Current application-only health routes stay unchanged. Core S3 and Next gate
 implementation pins remain absent; neither is replaced by the contract SHA.
+
+## Android hosted build retry — December 3, 2026
+
+PR #2 App packages run 47039961907 failed twice at head
+`4c683067a67b33cfd538eb7bf04e570a3ae04f8a`. Android jobs
+144033969757 and 144043211139 received Maven Central HTTP 429 while resolving
+Flutter's Gradle plugin dependencies, before application compilation. Flutter's
+100 ms retry also failed. The source and dependency pins do not change.
+
+Root approved a bounded wrapper around only the hosted APK build. It streams
+combined output to the existing aggregate log and separate attempt logs. It
+retries only an explicit trusted Maven download diagnostic with status 429,
+using at most three attempts and 30/90 second delays. Other errors fail
+immediately, and exhaustion returns the last failed invocation's exit code.
+
+`scripts/ci/run_android_build.py` owns this behavior, with hosted regression
+coverage in `scripts/ci/test_run_android_build.py`. The Android job invokes
+both; the original Flutter command and ABI list remain exact. Root owns
+workflow wiring and publication. Hosted checks remain required before merge.
