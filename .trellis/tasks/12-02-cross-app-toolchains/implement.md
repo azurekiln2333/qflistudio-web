@@ -2,13 +2,15 @@
 
 - [x] Read amendment 2 exact Git diff and verify design blob.
 - [x] Read amendment 3 exact objects, review receipt and canonical vectors.
+- [x] Read amendment 4 exact design, implement and review-receipt objects.
 - [x] Archive rollout acceptance and its immutable main package receipt.
 - [x] Complete rollout bookkeeping and final main checks at rollout source.
 - [x] Persist Android driver, OHOS receiver and producer research.
 - [ ] Resolve section 10 handoff details with Next owner.
 - [ ] Review bounded implementation files and hosted tests.
 - [x] Merge the reviewed Android Nginx output-directory PR after hosted checks.
-- [ ] Merge the independent JSON syntax library after exact-head hosted checks.
+- [x] Merge the independent JSON syntax library after exact-head hosted checks.
+- [ ] Merge the owned-request reader after exact-head hosted checks.
 - [ ] Implement independent Android extension packaging and driver via PR.
 - [ ] Receive green Core codec/catalog/receiver source pin.
 - [ ] Integrate canonical capabilities and OHOS receiver adapter.
@@ -54,3 +56,92 @@ library files, p4 the three tests, and root the native workflow/spec/task
 integration. The design's dated API decision supersedes older worker messages.
 No local validation ran. The new parser's hosted source, sanitizer and behavior
 checks are pending; this slice enables no cross-app capability.
+
+## Owned-request implementation — December 3, 2026
+
+The next branch is `feat/toolchain-request-files-20261203`, based on the JSON
+candidate `51dfac5cbe07eccfd045fd72416a0acaaeb9d877`. PR #3's Linux native
+job 144275717101 in run 47112799030 passed strict compilation/sanitizers and
+the JSON corpus, including 40 allocation-failure ordinals. Its actual PR merge
+checkout was `c6af20b21bccc0a9d1a06c256c86b10ec7c79c47`, with base `21baeac`.
+This is PR evidence, not a new main acceptance record. App packaging at that
+candidate still awaits the hosted macOS capacity gate before merge.
+
+p2 supplied only the reader/header; p4 supplied only the three tests. Root and
+independent reviewers found no blocking source defect. Root wired the native
+Linux test step and spec. Readiness snapshots: header SHA-256
+`a6089756787aa07a4d89b7fd6cd41d49fc1412d6a2bb4dc50e74949aad3cdaaf`,
+implementation `3f390ae3a9259d5b5e096a5946be7e46d1d0b72ed9cc34b2846a8e1a7206afbb`,
+harness `cd773141a68c5e55881730969a738858e53487c1e24cf18af532f628028837ee`,
+Python `6ee85fe15e6daed692cb282d1918050f96d0cd18066d243342e28392dd1d86c1`,
+and shell `dc64d699071360d777d8cddaaeaf0548d72d4db5600b045fbfa4882cdd212d97`.
+These identify review inputs; hosted validation is pending. No local validation
+ran. Project/lease/driver/HTTP/Android-UID acceptance remains outside this slice.
+
+## Reader hosted diagnosis — December 4, 2026
+
+Native run 47135915811 at PR #4 head `903c1c6` failed in Linux job
+144357844470 on the first empty-file fixture. The reader test harness reported
+an unowned descriptor at close; source tracing found no production double-close.
+Root approved diagnostics in the test harness and wrapper: print the failing
+descriptor and acquisition ledger, the library object's undefined symbols,
+and compiler/header feature macros on the hosted runner. Preserve the fatal
+assertion, optimization and sanitizers. No library change is justified before
+this evidence distinguishes wrapper bypass from incorrect descriptor cleanup.
+All three Android reader compile/link probes passed at that same head; they
+do not establish Linux behavior or Android runtime acceptance.
+
+The diagnostic run 47153425727 at head
+`b520e24ecbd42be359c2e269404a3c422c26de88`, Linux job 144420829928,
+reported Ubuntu GCC 13.3 and `_FORTIFY_SOURCE=3`. Its reader object referenced
+raw `open`, `openat` and `__read_chk` despite the macro dump naming wrappers.
+The first close reported fd 3, open/openat counts 0 and an empty ledger.
+This establishes test-interposition bypass. Root approved the test-only
+preinclude and object-symbol gate described in design.md; hosted verification
+of that correction is pending. Production reader files remain unchanged.
+
+## JSON merge receipt — December 4, 2026
+
+PR #3 head `51dfac5cbe07eccfd045fd72416a0acaaeb9d877` passed Cloud
+47112804476, Native 47112799030, OHOS 47112798950, Apple 47112798940
+and App 47112799048 attempt 3. The actual PR merge checkout was
+`c6af20b21bccc0a9d1a06c256c86b10ec7c79c47`. App attempt 3 macOS job
+144348526090 acquired runner 1000011792, verified ad-hoc signing, validated
+the DMG checksum and compared 76 mounted payload files. Other successful jobs
+were carried from attempt 1. Release publication was skipped for this non-tag
+run. Root merged as `c1dea4ae2fee6c6311b71ea1724351b0af71fee2`, removed
+both JSON branch refs, and moved its detached worktree into ARecyclerBin.
+
+At that new main, Cloud 47151625115, Native 47151625068 and OHOS
+47151625189 passed. App 47151625337 remains incomplete: Android job
+144417963144 exhausted all three explicit Maven-429 attempts; Apple package
+jobs awaited runners. Native Apple was dispatched as 47156997666. Main
+acceptance is pending, independently of the successful PR gates. PR #4 now
+includes this main through a normal merge, without rewriting branch history.
+
+Next acknowledged that lease.packageName syntax needs a separate reviewed
+clarification. Do not substitute exact Web package equality for the missing
+grammar. Frozen authority remains `2ceb001`; HTTP/startup drafts and Core/Next
+implementation acceptance remain pending.
+
+At corrected head `550534a7b2f1cee2d43976462a83923949d8d47b`, Native
+47163323737 Linux job 144456497489 stopped in the symbol audit before
+harness link/execution. It emitted no symbol lines and reported every wrapper
+missing after about ten seconds. The pipeline did not expose nm's exit status,
+so this is not evidence of eight missing compiled references. Root separates
+bounded nm execution from parsing, prints its exact status/raw output, and
+allows 60 seconds. The eight required references and bypass rejection remain
+unchanged; hosted confirmation remains pending.
+
+Native run 47166007314 at head `3b4c71a`, Linux job 144466160951,
+passed all eight wrapper-symbol checks and the reader's 34 measured failure
+ordinals, 32 EINTR ordinals and 64 read/release cycles. The next fixture setup
+failed its exact mode-4600 assertion. Python wrote through a buffered stream,
+set the special mode, then flushed on close; the later write cleared setuid.
+Flush before fchmod so the requested mode is set after all data writes. Keep
+the exact stat assertion and unsafe-mode rejection; the full suite is pending.
+
+Amendment 4 supersedes the current documentation authority with Next `bd9a9e5`.
+Its A45 engine/archive/artifact checks belong to future implemented boundaries;
+they do not change this reader or the pending envelope packageName grammar.
+No new implementation acceptance follows from the contract receipt.

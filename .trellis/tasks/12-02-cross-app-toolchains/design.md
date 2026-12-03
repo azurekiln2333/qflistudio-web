@@ -1,6 +1,7 @@
 # Web implementation design
 
-Contract: Next `2ceb001003b4185b01544242116bb7fb0d07e1e4` (amendment 3).
+Contract: Next `bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd` (amendment 4).
+Earlier dated decisions retain the authority under which they were reviewed.
 
 The Android extension is separate from the Flutter Web app. The extension
 owns a real preview PIE driver and inventoried Nginx runtime. Next owns the
@@ -123,3 +124,107 @@ Keep two nonempty documents alive across more parses and both free orders,
 checking all token metadata and text. Cover exact raw-byte limits with both
 ASCII and multibyte UTF-8. Native build runs this suite under ASan/UBSan before
 the existing Linux native regressions, with logs retained by the same job.
+
+## Independent owned-request reader — December 3, 2026
+
+Root approves the first part of the descriptor-boundary proposal against exact
+Next `2ceb001003b4185b01544242116bb7fb0d07e1e4`, design sections 6.1,
+6.1.1 and 6.3. The driver must obtain one caller-owned regular mode-0600 request
+without following links before syntax/correlation validation. This slice reads
+that file only. Project-root/entry opening, semantic checks, output/assets,
+snapshot provenance, driver events and process/HTTP startup remain later work.
+
+Files are `native/toolchain/files/qfli_request_files.h` and `.c`, plus a test-only
+`test/native/toolchain_request_files_harness.c`, Python corpus
+`test/native/test_toolchain_request_files.py`, and
+`scripts/test_toolchain_request_files.sh`. Root owns native workflow/spec wiring.
+p2 alone writes the library/header; p4 alone writes the three tests. The API is:
+
+```c
+typedef struct { unsigned char *data; size_t length; } qfli_request_bytes;
+/* enum qfli_files_result: QFLI_FILES_OK, QFLI_FILES_INVALID,
+ * QFLI_FILES_TOO_LARGE, QFLI_FILES_NO_MEMORY, QFLI_FILES_IO */
+qfli_files_result qfli_request_read_owned(const unsigned char *path,
+                                        size_t length,
+                                        qfli_request_bytes *out);
+void qfli_request_bytes_release(qfli_request_bytes *bytes);
+```
+
+The header includes stddef.h and conditional C++ linkage guards. The output
+owns successful raw bytes; release accepts null and clears the structure.
+Failures clear outputs and release every acquired descriptor/allocation. This
+private API emits no diagnostic or JSONL. Unsafe acquisition will map to PRE
+rejection in the future composed driver; a safe empty/invalid-UTF8 file is read
+unchanged and left to the syntax/correlation layer.
+
+Walk an absolute, component-canonical, NUL-free path using held directory
+descriptors. Linux/Android intermediate opens use O_PATH, O_DIRECTORY,
+O_NOFOLLOW and O_CLOEXEC, so search-only system ancestors remain traversable.
+Do not require their ownership to equal the caller. Require the containing
+directory and final file to belong to the actual process effective UID. Do not
+read a caller UID from JSON, environment or an extension identity. Open the
+leaf once with O_RDONLY, O_NOFOLLOW, O_CLOEXEC and O_NONBLOCK; fstat must prove
+a regular file with permission/special bits exactly 0600 before any read.
+Do not invent a session-name grammar or impose project-entry character rules.
+
+Reject a stat size above 65536 before allocating the read buffer. Read and
+probe EOF using at most 65537 bytes, handle short reads/EINTR, and reject size,
+ownership, mode or integrity metadata changes observed on the same descriptor.
+Never reopen the checked pathname or chmod/create/truncate a source file.
+This does not establish malicious same-UID immutability or Next snapshot lease
+provenance. Do not add a fallback that follows links or requires readable
+intermediate directories.
+
+Hosted non-root tests cover search-only ancestors, spaces/Unicode, exact raw
+bytes including NUL, empty/65536/65537/sparse files, wrong modes/owners,
+symlink leaf/parents, nonregular files and no leaks. Provision wrong-owner
+fixtures on the hosted runner, then assert as the normal non-root user; do not
+skip that gate. Test-only syscall/allocator remapping must exercise short read,
+EINTR, mutation and failure cleanup without adding production hooks. A changed
+path after fd acquisition may fail or continue on the original safe inode;
+it must never read a replacement/outside file. Compile strict C11 with ASan
+and UBSan and run through the existing pull_request Native workflow only.
+
+The existing Android NDK 27.0.12077973/API-24 matrix must also compile and link
+the reader with strict C11 warnings and no undefined symbols. Linux behavior
+tests cannot establish Bionic header, stat-field or symbol compatibility. The
+isolated link-check shared object is not a driver or shipped native payload.
+Keep all existing matrix ABIs as compile coverage; this does not add armv7 to
+the future two-ABI extension. Retain the compile log and source hashes. Actual
+Android UID/search-only/SELinux/fdsan behavior remains a later runtime gate.
+
+### Reader test interposition correction — December 4, 2026
+
+Native run 47153425727 proved the command-line libc remaps were bypassed:
+the reader object referenced `open`, `openat` and `__read_chk`, while close
+referenced `qfli_test_close`. The first close had no recorded acquisitions.
+Root approves one additional test-only header,
+`test/native/toolchain_request_files_interpose.h`, loaded with `-include`
+only for the reader object. It establishes the production feature macros,
+loads all reader system headers, declares plain test wrappers, then remaps
+calls. The harness and production builds retain their normal libc declarations.
+Require all eight wrapper references and reject raw/redirected target-operation
+symbols in the reader object before linking. Keep optimization, fortify,
+sanitizers and the strict descriptor/allocation ledgers. No reader change is
+needed for this test-build defect. p4 owns the test header and wrapper correction;
+root owns records, review and hosted integration.
+
+## Amendment 4 receipt — December 4, 2026
+
+Read exact Next commit `bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd`, design
+blob `9ea3fe76c25afe3e007d338c06b15d4dd84892fc`, implement blob
+`5c3356c780153bfdceb9601bffd610b63ce3fe75`, and review-receipt blob
+`27c4f89bedd1c6d46b339a46710f60f7a3716728`. Decoded action engine,
+Archive.id and delivered artifact.id must fullmatch `[\x21-\x7e]{1,64}`.
+Count decoded bytes, preserve exact identity and never derive filesystem,
+URI or shell syntax from these IDs. Punctuation is valid; whitespace,
+controls, DEL, non-ASCII and more than 64 decoded bytes are invalid. Apply
+hosted A45 vectors when each Web capability/asset/artifact boundary exists.
+
+No request-envelope or PRE/POST rule changes. PackageName grammar remains
+pending its separate Next clarification. Closed schemas, canonical escaping,
+independent paths and advertised-engine membership remain unchanged. The
+separately accepted classifier is `3ae0f5b7648df0f3585cbdbb6fb2243b135383d2`.
+HTTP, preserved-binary acquisition and canonical ZIP/payload inventory drafts
+remain unadopted. This documentation pin supplies no green Core/Next runtime
+implementation, device or release evidence.

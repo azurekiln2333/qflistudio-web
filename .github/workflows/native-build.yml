@@ -14,6 +14,7 @@ on:
       - scripts/test_nginx_embedded.sh
       - scripts/test_web_cdp_transport.sh
       - scripts/test_toolchain_json.sh
+      - scripts/test_toolchain_request_files.sh
       - native/**
       - vendor/nginx/**
       - vendor/quickjs/**
@@ -29,6 +30,7 @@ on:
       - scripts/test_nginx_embedded.sh
       - scripts/test_web_cdp_transport.sh
       - scripts/test_toolchain_json.sh
+      - scripts/test_toolchain_request_files.sh
       - native/**
       - vendor/nginx/**
       - vendor/quickjs/**
@@ -65,6 +67,11 @@ jobs:
         run: |
           bash scripts/test_toolchain_json.sh "$PWD/build/ci/linux/toolchain-json test" \
             2>&1 | tee build/ci/linux/logs/toolchain-json-test.log
+
+      - name: Test owned toolchain request files
+        run: |
+          bash scripts/test_toolchain_request_files.sh "$PWD/build/ci/linux/request-files test" \
+            2>&1 | tee build/ci/linux/logs/toolchain-request-files-test.log
 
       - name: Build embedded Nginx
         run: |
@@ -131,6 +138,31 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ANDROID_NDK_VERSION" \
             2>&1 | tee "build/ci/android/$TARGET_ABI/logs/ndk-install.log"
           echo "QFLI_ANDROID_NDK=$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Cross-compile owned request reader without execution
+        run: |
+          case "$TARGET_ABI" in
+            arm64-v8a) triple=aarch64-linux-android ;;
+            armeabi-v7a) triple=armv7a-linux-androideabi ;;
+            x86_64) triple=x86_64-linux-android ;;
+            *) exit 2 ;;
+          esac
+          toolchain="$QFLI_ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64"
+          output="build/ci/android/$TARGET_ABI/request files compile"
+          mkdir -p -- "$output"
+          {
+            printf 'Compile/link only: ABI=%s NDK=%s API=24\n' "$TARGET_ABI" "$ANDROID_NDK_VERSION"
+            timeout --signal=TERM --kill-after=5s 60s \
+              "$toolchain/bin/clang" --target="${triple}24" --sysroot="$toolchain/sysroot" \
+              -std=c11 -Wall -Wextra -Wpedantic -Werror -Wstrict-prototypes -O1 \
+              -fPIC -shared -Wl,--no-undefined -Wl,-z,max-page-size=16384 \
+              native/toolchain/files/qfli_request_files.c \
+              -o "$output/libqfli_request_files_link_check.so"
+            test -s "$output/libqfli_request_files_link_check.so"
+            "$toolchain/bin/llvm-readelf" -hW "$output/libqfli_request_files_link_check.so"
+            sha256sum -- native/toolchain/files/qfli_request_files.h \
+              native/toolchain/files/qfli_request_files.c "$output/libqfli_request_files_link_check.so"
+          } 2>&1 | tee "build/ci/android/$TARGET_ABI/logs/request-files-cross-compile.log"
 
       - name: Build Android Nginx
         run: |

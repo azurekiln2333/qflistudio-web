@@ -257,3 +257,80 @@ independent document lifetimes and deterministic allocation-failure cleanup.
 Allocator remapping belongs only to the test build, with no production hooks.
 Retain the suite log and require its actual hosted success before acceptance.
 This suite establishes no driver, APK, Next-UID, preview or OHOS receiver proof.
+
+### 10. Owned toolchain request file
+
+`native/toolchain/files/qfli_request_files.h` exposes the private Linux/Android
+`qfli_request_read_owned` and null-safe `qfli_request_bytes_release` functions.
+The reader takes an explicit-length absolute component-canonical path, walks
+held O_PATH directory descriptors with no-follow/CLOEXEC flags, and opens the
+leaf once read-only/no-follow/nonblocking. Search-only system ancestors need
+not belong to the caller. The containing directory and regular exact-mode-0600
+file must belong to the actual process effective UID.
+
+Reject an oversized stat before read-buffer allocation, then read at most
+65537 bytes to enforce the 65536-byte cap including an EOF probe. Preserve raw
+bytes and safe empty input. Handle short reads and EINTR; compare the same
+file's identity, mode/owners, size, link count, mtime/ctime and actual bytes
+before publishing the result. Recheck the held parent and effective UID.
+Close each acquired fd once, including error paths; never retry Linux close
+after EINTR. Failure clears output and releases partial allocations. The
+caller owns successful bytes and must release them before reusing the result.
+
+Do not parse JSON or emit driver events here. Caller-owned modes/descriptors
+do not prove Next snapshot provenance or malicious same-UID immutability.
+No arbitrary ancestor mode, session-name grammar or project-entry restrictions
+belong to request acquisition. Project entry, assets and output paths have
+their own later contracts.
+
+The hosted native Linux gate compiles strict C11 with ASan/UBSan and runs real
+non-root fixtures, including privileged setup of wrong-owner objects and
+root-owned search-only ancestors inside its explicit output directory. These
+fixtures are mandatory. Test-object-only remapping injects syscall/allocation
+failure, EINTR, short reads and observed metadata changes. Real mutation and
+pathname replacement cases require either failure or the original safe inode,
+with no reopened path, leaked fd/allocation or exposed bytes on failure.
+This helper gate does not establish Android UID or composed PRE/POST behavior.
+
+The existing Android matrix separately compiles/links this reader against the
+pinned NDK 27.0.12077973, API 24, without host test remapping or execution.
+Strict warnings and undefined symbols fail the step. Its isolated link-check
+DSO stays outside the explicit shipped native payload; keep only its diagnostic
+log/source hashes as evidence. This covers Bionic compile/link compatibility,
+not on-device ownership, search-only traversal, SELinux or fdsan behavior.
+
+### 11. Hosted libc fault-injection boundary
+
+Scope: the owned-request test object only. The command remains
+`bash scripts/test_toolchain_request_files.sh OUTPUT_DIR`; its library compile
+uses `-include test/native/toolchain_request_files_interpose.h` with an absolute
+quoted path. The normally compiled harness supplies `qfli_test_open`,
+`qfli_test_openat`, `qfli_test_fstat`, `qfli_test_read`, `qfli_test_close`,
+`qfli_test_geteuid`, `qfli_test_malloc` and `qfli_test_free`.
+
+The forced header must establish `_GNU_SOURCE` before any system header, load
+the reader's complete system-header inventory, declare wrappers without libc
+asm redirects or optimizer attributes, then define the call-name remaps.
+Do not put remaps in shared compiler flags or instrument the harness itself.
+Do not disable fortify, optimization or sanitizers to make interception work.
+Review the preinclude inventory whenever the production TU gains an include.
+
+| Hosted condition | Required result |
+| --- | --- |
+| Any required wrapper symbol absent from the reader object | Fail before link |
+| Raw or redirected targeted libc operation remains | Fail before link |
+| Close receives an untracked descriptor | Print fd/count/ledger and fail |
+| All symbols bind correctly | Continue actual fixtures and fault sweeps |
+
+Good: the reader object references all eight wrappers and the harness invokes
+real libc. Base: production and Android compile probes use no test preinclude.
+Bad: a macro dump shows `open` renamed while an asm alias still binds libc.
+Native run 47153425727 observed exactly this mismatch for `open`, `openat`
+and `__read_chk` with `_FORTIFY_SOURCE=3`; it was not a reader double-close.
+
+Inspect `nm -u` on the reader object before linking, then require the existing
+non-root fixtures, observed ordinal sweeps, retained-byte/allocation checks,
+actual fd counts and ASan/UBSan suite. The final executable intentionally has
+real libc references from its harness, so it is the wrong object for this gate.
+Wrong: trust command-line macro spelling as interception proof. Correct: load
+libc declarations before remapping source calls and check actual object symbols.
