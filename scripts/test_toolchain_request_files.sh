@@ -29,8 +29,16 @@ timeout --signal=TERM --kill-after=5s 60s \
   -c "$root/native/toolchain/files/qfli_request_files.c" \
   -o "$reader_object"
 echo "Reader test wrapper symbol audit:"
-timeout --signal=TERM --kill-after=5s 10s nm -u "$reader_object" \
-  | awk '
+symbols="$output/reader-undefined-symbols.txt"
+if timeout --signal=TERM --kill-after=5s 60s nm -u "$reader_object" > "$symbols"; then
+  cat -- "$symbols"
+else
+  symbol_status=$?
+  printf 'Reader nm failed with exit %s before symbol validation\n' "$symbol_status" >&2
+  cat -- "$symbols" >&2
+  exit "$symbol_status"
+fi
+awk '
     function fail(message) {
       printf "nm symbol audit: %s\n", message > "/dev/stderr"
       failed = 1
@@ -80,7 +88,7 @@ timeout --signal=TERM --kill-after=5s 10s nm -u "$reader_object" \
       }
       if (failed) exit 1
     }
-  '
+  ' "$symbols"
 timeout --signal=TERM --kill-after=5s 60s \
   "$compiler" "${flags[@]}" \
   -c "$root/test/native/toolchain_request_files_harness.c" \

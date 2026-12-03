@@ -122,3 +122,12 @@ Next acknowledged that lease.packageName syntax needs a separate reviewed
 clarification. Do not substitute exact Web package equality for the missing
 grammar. Frozen authority remains `2ceb001`; HTTP/startup drafts and Core/Next
 implementation acceptance remain pending.
+
+At corrected head `550534a7b2f1cee2d43976462a83923949d8d47b`, Native
+47163323737 Linux job 144456497489 stopped in the symbol audit before
+harness link/execution. It emitted no symbol lines and reported every wrapper
+missing after about ten seconds. The pipeline did not expose nm's exit status,
+so this is not evidence of eight missing compiled references. Root separates
+bounded nm execution from parsing, prints its exact status/raw output, and
+allows 60 seconds. The eight required references and bypass rejection remain
+unchanged; hosted confirmation remains pending.
