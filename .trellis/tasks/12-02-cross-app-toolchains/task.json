@@ -1,0 +1,24 @@
+{
+  "id": "cross-app-toolchains",
+  "name": "cross-app-toolchains",
+  "title": "Add Web cross-app preview toolchains",
+  "description": "Implement the Web-owned Android PIE preview extension and OHOS receiver against the immutable Next contract after rollout closure.",
+  "status": "planning",
+  "priority": "P2",
+  "creator": "lichengyu",
+  "assignee": "lichengyu",
+  "createdAt": "2026-12-03",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "main",
+  "commit": null,
+  "pr_url": null,
+  "children": [],
+  "parent": null,
+  "meta": {
+    "contractSha": "9e74ae678acf87573700161c38bc83e4aa09334f",
+    "contractDesignBlob": "e791debc8f9518009ba3b412461cce8ca1244cae",
+    "coreImplementationSha": null,
+    "nextGateImplementationSha": null
+  }
+}
