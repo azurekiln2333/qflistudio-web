@@ -450,3 +450,42 @@ ASCII hex bytes with no LF; the separate `CORE-SOURCE.sha256` has LF.
 The archive preserves actual Core API26 evidence and the outstanding Web
 OHOS API24, runtime/device and signing gates. Documentation CI does not
 replace the immutable implementation receipt. No Web dependency pin changes.
+
+## Output-directory hosted receipt — December 4, 2026
+
+PR #8 head `876241b2451ed315040417310d8c51e7b0fcb853` passed Native
+`47314820712`, Cloud `47314820690`, OHOS `47314820695` and App
+`47314820715`, all attempt 1. Native checked out synthetic merge
+`2319518ae634e85d7bfad9e243f029c3d615951b` into main `5341716`, not
+the raw head. Linux job `144979046228` passed the output-directory suite
+with 36 measured failure ordinals, 35 EINTR ordinals and 92 paired cleanup
+faults. The production hashes match the source-review record above.
+
+Actual NDK27/API24 arm64 job `144979046823` and x86_64 job
+`144979046996` compiled and linked the isolated helper DSOs and checked
+ELF64 machine identity. DSO SHA-256 values were respectively
+`3ca60be460003be94d4f6ea1b42d46cc73063ff03bbee693a73e7d8005565c24`
+and `b21b860f2868e6a34fc67f1f4cd9d80f59feac07ac16cf46e4bc608479a36ddf`.
+v7 job `144979046716` passed existing coverage and intentionally skipped
+this two-ABI probe. No Android execution or shipping payload follows.
+
+App executed all eight source/package jobs successfully. Non-tag release job
+`144992065063` was skipped. Apple `47314820927` completed successfully in
+attempt 1 after simulator x86_64 job `144979053309` passed. All five Apple
+jobs ran. PR #8 merged into main as `bdeae623e787ae1cbea89971c6a2edd9b0e3c775`
+at 12:02:03 UTC on December 4 after all five PR workflows succeeded.
+
+## Request field-view implementation — December 4, 2026
+
+Root approved `research/request-views-decision.md` after independent p2/p5
+source reviews. p2 implemented the private header and source in `397bfa5`.
+p4 verified both against the decision. p5 supplied the three hosted test
+files. Root corrected the absent-options, NULL-document and JSON-report
+checks and the Python stage fixtures. A second source review matched the
+harness and corpus expectations. The branch starts from PR #8 head `876241b`.
+
+The Linux gate exercises six required STRING views and optional OBJECT options
+after the real envelope succeeds. It checks borrowed token identity, output
+clearing, decoded bytes and document lifetime. Android probes compile and
+link the actual API24 arm64-v8a and x86_64 targets. Hosted acceptance for
+these changes and the external launch/device gates remain open.

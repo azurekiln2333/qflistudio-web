@@ -1,5 +1,10 @@
 # Web implementation design
 
+The December 4 field-view slice is specified in
+`research/request-views-decision.md`. It checks six required STRING fields and
+optional OBJECT options, returning borrowed tokens without content validation.
+It is a separate POST prerequisite, not complete request admission.
+
 The December 4 independent POST value slice is specified in
 `research/request-values-decision.md`: only timeoutMs, stdinPresent and argv
 host-ceiling checks, with later effective-limit and full-semantic admission
