@@ -18,6 +18,7 @@ on:
       - scripts/test_toolchain_project_files.sh
       - scripts/test_toolchain_request_envelope.sh
       - scripts/test_toolchain_request_values.sh
+      - scripts/test_toolchain_output_dir.sh
       - native/**
       - vendor/nginx/**
       - vendor/quickjs/**
@@ -37,6 +38,7 @@ on:
       - scripts/test_toolchain_project_files.sh
       - scripts/test_toolchain_request_envelope.sh
       - scripts/test_toolchain_request_values.sh
+      - scripts/test_toolchain_output_dir.sh
       - native/**
       - vendor/nginx/**
       - vendor/quickjs/**
@@ -93,6 +95,11 @@ jobs:
         run: |
           bash scripts/test_toolchain_request_values.sh "$PWD/build/ci/linux/request-values test" \
             2>&1 | tee build/ci/linux/logs/toolchain-request-values-test.log
+
+      - name: Test owned toolchain output directory
+        run: |
+          bash scripts/test_toolchain_output_dir.sh "$PWD/build/ci/linux/output-dir test" \
+            2>&1 | tee build/ci/linux/logs/toolchain-output-dir-test.log
 
       - name: Build embedded Nginx
         run: |
@@ -209,6 +216,37 @@ jobs:
             sha256sum -- native/toolchain/files/qfli_project_files.h \
               native/toolchain/files/qfli_project_files.c "$output/libqfli_project_files_link_check.so"
           } 2>&1 | tee "build/ci/android/$TARGET_ABI/logs/project-files-cross-compile.log"
+
+      - name: Cross-compile owned output directory without execution
+        if: matrix.abi == 'arm64-v8a' || matrix.abi == 'x86_64'
+        run: |
+          case "$TARGET_ABI" in
+            arm64-v8a) triple=aarch64-linux-android; machine=AArch64 ;;
+            x86_64) triple=x86_64-linux-android; machine='Advanced Micro Devices X86-64' ;;
+            *) exit 2 ;;
+          esac
+          toolchain="$QFLI_ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64"
+          output="build/ci/android/$TARGET_ABI/output dir compile"
+          mkdir -p -- "$output"
+          {
+            printf 'Output directory compile/link only: ABI=%s NDK=%s API=24\n' \
+              "$TARGET_ABI" "$ANDROID_NDK_VERSION"
+            timeout --signal=TERM --kill-after=5s 60s \
+              "$toolchain/bin/clang" --target="${triple}24" --sysroot="$toolchain/sysroot" \
+              -std=c11 -Wall -Wextra -Wpedantic -Werror -Wstrict-prototypes \
+              -Wmissing-prototypes -O1 -fPIC -shared -Wl,--no-undefined \
+              -Wl,-z,max-page-size=16384 native/toolchain/files/qfli_output_dir.c \
+              -o "$output/libqfli_output_dir_link_check.so" || exit "$?"
+            test -s "$output/libqfli_output_dir_link_check.so" || exit "$?"
+            timeout --signal=TERM --kill-after=5s 10s \
+              "$toolchain/bin/llvm-readelf" -hW "$output/libqfli_output_dir_link_check.so" \
+              > "$output/elf-header.txt" || exit "$?"
+            cat "$output/elf-header.txt" || exit "$?"
+            grep -Eq 'Class:[[:space:]]+ELF64[[:space:]]*$' "$output/elf-header.txt" || exit "$?"
+            grep -Eq "Machine:[[:space:]]+$machine[[:space:]]*$" "$output/elf-header.txt" || exit "$?"
+            sha256sum -- native/toolchain/files/qfli_output_dir.h \
+              native/toolchain/files/qfli_output_dir.c "$output/libqfli_output_dir_link_check.so"
+          } 2>&1 | tee "build/ci/android/$TARGET_ABI/logs/output-dir-cross-compile.log"
 
       - name: Cross-compile two-ABI request envelope without execution
         if: matrix.abi == 'arm64-v8a' || matrix.abi == 'x86_64'

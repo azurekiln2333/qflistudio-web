@@ -389,3 +389,49 @@ Native OHOS `47279699064`, Native Apple `47279699100` and App packages
 the final queued job and completed at `07:34:08Z`. App jobs produced all
 six platform packages; `Publish GitHub Release` job `144886316157` was
 skipped for the non-tag run.
+
+## Output directory source review and hosted integration — December 4, 2026
+
+PR #8 adds the private acquisition API approved in
+`research/output-dir-decision.md`. Production header SHA-256 is
+`7596d77855ea7f797b6db59dd437f85189f19211776ffc9af98aedbcc6a623de`;
+source SHA-256 is
+`53a9412548290d8621abf41540069d4449ad65a29b0631d3b36d2aa4c479aba3`.
+p4 explicitly bound the tests to this published header. Root corrected the
+test-only fault counting, close-EINTR expectations and report fields after
+source review. Production source remains unchanged. Independent final reviews
+found no remaining concrete C harness or Python/shell gate defect.
+
+The hosted Linux suite covers real non-root directory fixtures, unbounded
+component-wise paths, exact owner/mode/flags, no-follow traversal, retained
+inode replacement, silence, input preservation and independent fd lifetimes.
+Fault counts derive from observed wrapper calls at the actual fixture depth;
+open/openat/fstat retry EINTR, while every close error retires once and returns
+IO. Paired cleanup failures start after the primary failure. The test object
+must reference all seven wrappers and contain no raw targeted libc bypass.
+NDK27/API24 arm64-v8a and x86_64 compile/link checks stay outside shipped
+payloads. All validation remains hosted; no local tests or analyzers ran.
+Earlier PR8 production-only checks do not cover this new integration.
+
+Main `53417163f81cd18e5550a47b1878403d5e64cf91` completed all five workflow
+families: Cloud push `47292677437`, Native dispatch `47296182195`, OHOS
+dispatch `47296194603`, Apple dispatch `47293488001`, and App dispatch
+`47296210368`. Apple executed all five jobs in attempt 1; final simulator
+arm64 job `144907292943` succeeded at `09:37:32Z`. This is prior-main evidence,
+not output-directory acceptance. Flutter remains
+`244a0e8abb3085e8675589b13e219af8c41cb7aa`; Web's pinned Core remains
+`b756b2eaf9fb941d6bdad30a7ba4262d7341e2ce`.
+
+## Core receipt archival location — December 4, 2026
+
+The current receipt is Core archive commit
+`d45a0415cc66f6a1a6b455c81235efbbeb464103`, path
+`.trellis/tasks/archive/2026-12/12-03-cross-app-toolchains/research/accepted-merge-receipt.md`,
+blob `5da314cd7c215c78ec9eb5e05e557833b28ea54f`. Exact local object review
+confirmed the accepted implementation remains
+`97cad7ed134f6f9f3f1dae00a1a4a51586b4a524`. Producer source blob
+`a9f3e0142a5f57e4af02c98962518e3eb7b9d5dd` emits exactly 64 lowercase
+ASCII hex bytes with no LF; the separate `CORE-SOURCE.sha256` has LF.
+The archive preserves actual Core API26 evidence and the outstanding Web
+OHOS API24, runtime/device and signing gates. Documentation CI does not
+replace the immutable implementation receipt. No Web dependency pin changes.

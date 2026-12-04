@@ -428,3 +428,27 @@ arm64/x64 compiles and links the same production objects and a narrow actual
 target harness branch with NDK27/API24; it never executes that branch. Keep
 Linux allocator guards and sanitizers out of the Android probe. Neither gate
 establishes full semantic admission, Android runtime or preview readiness.
+
+### 15. Owned output directory acquisition
+
+`native/toolchain/files/qfli_output_dir.h` acquires an existing directory from
+an explicit-length decoded UTF-8 path. Require canonical absolute spelling,
+no decoded NUL, an actual effective-UID-owned directory and exact 0700 permission
+and special bits. The path has no borrowed projectRoot/entry length limit or
+component-count/character restrictions. Reject SIZE_MAX before scanning or
+adding the terminator, then allocate the validated path copy with checked size.
+
+Walk no-follow O_PATH directory descriptors through search-only system ancestors;
+the final fd is O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC. Recheck effective UID
+before publication. Return a caller-owned held descriptor, clear output on any
+failure and retire each acquired fd before exactly one close. No retry of close,
+directory creation, chmod, write, pathname reopen or session-identity claim.
+The future caller performs this semantic operation after real accepted.
+
+The hosted Linux gate verifies real non-root owner/mode fixtures, long paths,
+descriptor retention and failure/EINTR/allocation/cleanup ledgers under strict
+C11/ASan/UBSan. Library-only post-libc remapping and actual object-symbol audit
+must prove interception. Two-ABI NDK27/API24 compilation links production source
+with strict warnings and undefined-symbol failure and checks ELF class/machine.
+The isolated DSO is diagnostic only. These checks do not establish actual Android
+Next UID, SELinux/fdsan, session ownership or composed preview acceptance.
