@@ -18,6 +18,7 @@ on:
       - scripts/test_toolchain_project_files.sh
       - scripts/test_toolchain_request_envelope.sh
       - scripts/test_toolchain_request_values.sh
+      - scripts/test_toolchain_request_views.sh
       - scripts/test_toolchain_output_dir.sh
       - native/**
       - vendor/nginx/**
@@ -38,6 +39,7 @@ on:
       - scripts/test_toolchain_project_files.sh
       - scripts/test_toolchain_request_envelope.sh
       - scripts/test_toolchain_request_values.sh
+      - scripts/test_toolchain_request_views.sh
       - scripts/test_toolchain_output_dir.sh
       - native/**
       - vendor/nginx/**
@@ -100,6 +102,11 @@ jobs:
         run: |
           bash scripts/test_toolchain_output_dir.sh "$PWD/build/ci/linux/output-dir test" \
             2>&1 | tee build/ci/linux/logs/toolchain-output-dir-test.log
+
+      - name: Test toolchain request field views
+        run: |
+          bash scripts/test_toolchain_request_views.sh "$PWD/build/ci/linux/request-views test" \
+            2>&1 | tee build/ci/linux/logs/toolchain-request-views-test.log
 
       - name: Build embedded Nginx
         run: |
@@ -391,6 +398,80 @@ jobs:
               native/toolchain/request/qfli_request_values.c \
               test/native/toolchain_request_values_harness.c "$output/request-values-link-check"
           } 2>&1 | tee "build/ci/android/$TARGET_ABI/logs/request-values-cross-compile.log"
+
+      - name: Cross-compile request field views without execution
+        if: matrix.abi != 'armeabi-v7a'
+        run: |
+          output="$PWD/build/ci/android/$TARGET_ABI/request-views-link-check"
+          mkdir -p "$output"
+          toolchain="$QFLI_ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64"
+          (
+            set -euo pipefail
+            set -x
+            case "$TARGET_ABI" in
+              arm64-v8a) triple=aarch64-linux-android ;;
+              x86_64) triple=x86_64-linux-android ;;
+              *) exit 2 ;;
+            esac
+            target=(--target="${triple}24" --sysroot="$toolchain/sysroot")
+            flags=(-std=c11 -Wall -Wextra -Wpedantic -Werror -Wstrict-prototypes
+              -Wmissing-prototypes -O1 -fPIE)
+            "$toolchain/bin/clang" --version
+            timeout --signal=TERM --kill-after=5s 30s \
+              "$toolchain/bin/clang" "${target[@]}" -dM -E -x c /dev/null \
+              > "$output/target-macros.txt"
+            for source in native/toolchain/json/qfli_json.c \
+              native/toolchain/request/qfli_request_envelope.c \
+              native/toolchain/request/qfli_request_views.c \
+              test/native/toolchain_request_views_harness.c; do
+              object="$(basename "${source%.c}").o"
+              timeout --signal=TERM --kill-after=5s 60s \
+                "$toolchain/bin/clang" "${target[@]}" "${flags[@]}" \
+                -c "$source" -o "$output/$object"
+            done
+            timeout --signal=TERM --kill-after=5s 30s \
+              "$toolchain/bin/clang" "${target[@]}" -fPIE -pie -Wl,--no-undefined \
+              -Wl,-z,max-page-size=16384 "$output/qfli_json.o" \
+              "$output/qfli_request_envelope.o" "$output/qfli_request_views.o" \
+              "$output/toolchain_request_views_harness.o" -o "$output/request-views-link-check"
+            python3 - "$output" "$TARGET_ABI" "$toolchain/bin/llvm-readelf" <<'PY'
+          from pathlib import Path
+          import re
+          import subprocess
+          import sys
+
+          output, abi, readelf = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+          expected, excluded, machine = {
+              "arm64-v8a": ("__aarch64__", "__x86_64__", "AArch64"),
+              "x86_64": ("__x86_64__", "__aarch64__", "Advanced Micro Devices X86-64"),
+          }[abi]
+          macros = (output / "target-macros.txt").read_text(encoding="utf-8")
+          print(macros, flush=True)
+          for required in ("__ANDROID__", expected):
+              if not re.search(r"^#define " + required + r" 1$", macros, re.MULTILINE):
+                  raise RuntimeError("Missing actual Android target builtin")
+          if re.search(r"^#define " + excluded + r"\b", macros, re.MULTILINE):
+              raise RuntimeError("Ambiguous compiler target")
+          for name in ("qfli_json.o", "qfli_request_envelope.o", "qfli_request_views.o",
+                       "toolchain_request_views_harness.o", "request-views-link-check"):
+              header = subprocess.check_output([readelf, "-hW", str(output / name)],
+                                               text=True, timeout=10)
+              print(f"=== {name} ===\n{header}", flush=True)
+              actual_class = re.search(r"^\s*Class:\s*(\S+)", header, re.MULTILINE)
+              actual_machine = re.search(r"^\s*Machine:\s*(.+)$", header, re.MULTILINE)
+              if (not actual_class or actual_class.group(1) != "ELF64" or
+                      not actual_machine or actual_machine.group(1).strip() != machine):
+                  raise RuntimeError("Wrong views probe ELF class or machine")
+              if name == "request-views-link-check":
+                  entry = re.search(r"Entry point address:\s*(0x[0-9a-fA-F]+)", header)
+                  if not entry or int(entry.group(1), 16) == 0:
+                      raise RuntimeError("Missing linked probe entry point")
+          print(f"PASS: {abi} views compile/link only; no Android execution", flush=True)
+          PY
+            sha256sum -- native/toolchain/request/qfli_request_views.h \
+              native/toolchain/request/qfli_request_views.c \
+              test/native/toolchain_request_views_harness.c "$output/request-views-link-check"
+          ) 2>&1 | tee "build/ci/android/$TARGET_ABI/logs/request-views-cross-compile.log"
 
       - name: Build Android Nginx
         run: |
