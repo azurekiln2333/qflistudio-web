@@ -5,6 +5,8 @@
 
 ---
 
+
+
 ## Session 1: WebForge store audit and offline curriculum delivery
 <!-- trellis-session: v=2 fp=a0cdf9598e344bc0 -->
 
@@ -38,6 +40,12 @@ Offline five-page UI, both terminals and 301 tutorials/examples verified; final 
 ### Status
 
 [OK] **Completed**
+
+### Next Steps
+
+- Configure Android distribution signing and WebForge-specific OHOS signing, then verify current signed OHOS package on device.
+
+
 ## Session 2: WebForge storage cleanup preserving Android and OHOS builds
 <!-- trellis-session: v=2 fp=9213da8638db8a75 -->
 
@@ -73,6 +81,8 @@ Reduced workspace from 39.5 GiB to 4.8 GiB while retaining incremental caches. A
 ### Next Steps
 
 - WebForge-specific distribution signing and signed OHOS device verification remain tracked by the existing release-readiness task.
+
+
 ## Session 3: Accept Web rollout and stage cross-app contract research
 <!-- trellis-session: v=2 fp=60e99b777c2de016 -->
 
@@ -96,6 +106,7 @@ PR 1 merged after green checks. Five push/main workflows at44b811c and all six p
 ### Status
 
 [OK] **Completed**
+
 ## Session 4: Merge cross-app toolchain foundations and close main CI
 <!-- trellis-session: v=2 -->
 

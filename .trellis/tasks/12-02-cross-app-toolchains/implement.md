@@ -7,17 +7,32 @@
 - [x] Complete rollout bookkeeping and final main checks at rollout source.
 - [x] Persist Android driver, OHOS receiver and producer research.
 - [ ] Resolve section 10 handoff details with Next owner.
-- [x] Review bounded implementation files and hosted tests.
+- [x] Review source and hosted tests for the merged foundation slices.
 - [x] Merge the reviewed Android Nginx output-directory PR after hosted checks.
 - [x] Merge the independent JSON syntax library after exact-head hosted checks.
 - [x] Merge the owned-request reader after exact-head hosted checks.
 - [ ] Implement independent Android extension packaging and driver via PR.
-- [ ] Receive green Core codec/catalog/receiver source pin.
+- [x] Receive green Core codec/catalog/receiver source pin `97cad7ed`.
 - [ ] Integrate canonical capabilities and OHOS receiver adapter.
 - [ ] Receive green Next UID gate/action/verifier/test pins.
 - [ ] Wire candidate/gate/promotion and prove actual declared capabilities.
-- [x] Merge exact-head green PRs, recycle worktrees and close branch refs.
-- [x] Verify final main workflows and record immutable evidence.
+- [x] Merge foundation PRs, recycle their worktrees and close their branch refs.
+- [x] Record the named green main workflows at `a48b9e7` and `2aa2f66`.
+- [ ] Complete the full task, merge its remaining PRs and verify final main CI.
+
+## Output directory slice — December 4, 2026
+
+Root approves `research/output-dir-decision.md` on the separate
+`feat/toolchain-output-dir-20261204` branch from main `5341716`. p5 owns the
+two new production files and p4 owns the four tests. Root owns workflow/spec
+integration, review and hosted acceptance. This slice acquires a held owned
+0700 directory without creating output or asserting Next session provenance.
+
+The journal ordering repair restores Sessions 1–3 exactly from `a48b9e7`.
+Session 1's historical signing next step was displaced by the first Session 4
+insertion; it belongs to Session 1 and is retained. The Core acceptance in
+Session 5 supersedes earlier missing-source statements, without changing the
+Web dependency pin. Full task completion remains unchecked.
 
 Research ownership: p3 Android handoff; p4 OHOS adapter; p5 producer gates.
 No source implementation begins before root reviews the relevant research and
