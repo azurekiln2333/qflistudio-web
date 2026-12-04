@@ -137,6 +137,23 @@ jobs:
           build-native: 'false'
           precache: --linux
 
+      - name: Verify Web capability bytes and catalog identity
+        shell: bash
+        timeout-minutes: 8
+        env:
+          PRODUCER_CORE_REF: 97cad7ed134f6f9f3f1dae00a1a4a51586b4a524
+        run: |
+          producer="$(mktemp -d "$RUNNER_TEMP/web-capability-core.XXXXXXXX")"
+          staging="$(mktemp -d "$RUNNER_TEMP/web-capabilities.XXXXXXXX")"
+          git -C "$producer" init --quiet
+          git -C "$producer" fetch --quiet --depth=1 --no-tags \
+            https://github.com/azurekiln2333/qflistudio-core.git "$PRODUCER_CORE_REF"
+          git -C "$producer" checkout --quiet --detach FETCH_HEAD
+          test "$(git -C "$producer" rev-parse HEAD)" = "$PRODUCER_CORE_REF"
+          (cd "$producer" && flutter pub get --enforce-lockfile)
+          python3 -B scripts/ci/check_web_capabilities.py "$producer" \
+            "$GITHUB_WORKSPACE/toolchain/capabilities.json" "$staging"
+
       - name: Build retained QuickJS library required by editor unit tests
         run: python scripts/build_web_syntax.py --platform linux --output build/native/web_syntax/linux
 

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "protocol": "qfli-toolchain/1",
+  "revision": 1,
+  "language": "web",
+  "languages": [
+    "web"
+  ],
+  "platforms": {
+    "android": {
+      "actions": [],
+      "commands": {},
+      "delivery": "none",
+      "presentation": "caller",
+      "nestedPath": false
+    },
+    "ohos": {
+      "actions": [],
+      "commands": {},
+      "delivery": "none",
+      "presentation": "receiver",
+      "nestedPath": false
+    }
+  }
+}
