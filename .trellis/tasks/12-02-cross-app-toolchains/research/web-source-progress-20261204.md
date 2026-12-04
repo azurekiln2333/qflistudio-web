@@ -6,6 +6,24 @@ The latest merged source at this receipt is
 `f984a1bd22af106923e515ea27b6024b44017277`. PR #9 is still open at
 `932bc1ab391a2e881a0cb727e234e913a6fb7176`.
 
+### Update at 16:21 UTC
+
+PR #9 subsequently passed all five exact-head workflow families. App
+`47337017042` attempt 1 succeeded, with all eight source/package jobs
+executed and release publication skipped. Apple `47337016975` attempt 2
+succeeded: macOS arm64 job `145124469083` executed from 16:16:31 to
+16:17:18 UTC. The other four Apple successes are carried from attempt 1.
+Native `47337017208`, OHOS `47337017116` and Cloud `47337016995` also
+remain successful at the same head. Root verified each run separately
+before merging at 16:21:26 UTC as
+`82c172b87c33b050bb88e711573341dc5ad83ffd`.
+
+That merge triggered all five main workflows: Native `47375014458`, OHOS
+`47375014857`, Cloud `47375014856`, Apple `47375014426` and App
+`47375014545`. Their exact-main acceptance is pending. The earlier pending
+statements below describe the initial receipt, not the current PR status.
+The parent task remains in progress.
+
 ## Amendment 6 authority
 
 Exact Next freeze `b3c53351fd01cc3dd6996aa910e9bbbaa302098d` binds

@@ -1,8 +1,16 @@
 # Implementation plan
 
 Current source progress and the amendment-6 review are recorded in
-`research/web-source-progress-20261204.md`. PR #9 remains pending; PR #10
-and PR #11 are merged. The dated receipts below retain their original scope.
+`research/web-source-progress-20261204.md`. PR #9 merged as `82c172b` after
+all five exact-head workflows succeeded; PR #10 and PR #11 are also merged.
+The dated receipts below retain their original scope.
+
+The next independent slice is the pure accepted-frame encoder specified in
+`research/accepted-frame-decision.md`. It consumes the actual parsed envelope
+and copies a complete frame into caller storage. Root owns production after
+Pi provider interruptions; native agents own tests/workflow and independent
+review. This does not implement stdout transport or start a preview action.
+Its own exact-head hosted validation remains pending.
 
 - [x] Read amendment 2 exact Git diff and verify design blob.
 - [x] Read amendment 3 exact objects, review receipt and canonical vectors.
