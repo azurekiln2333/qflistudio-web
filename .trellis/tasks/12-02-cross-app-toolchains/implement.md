@@ -300,3 +300,29 @@ shipping their outputs. No production test hook or selector is added. The
 previous production-only PR #6 checks do not cover these new tests. Exact-head
 hosted validation of this integration remains pending; no local build, test or
 analyzer ran.
+
+## Envelope hosted evidence and next value slice — December 4, 2026
+
+At PR #6 head `658210494c8f1221c94e309542b82a8c08ad8d2f`, Native
+47227623282 attempt 1 succeeded. All four jobs checked out synthetic merge
+`89aa840bf94d1f9dfe292a9b70760934f66e9232` into PR #5 head `400836c`, not
+the raw PR head. Linux job 144686003255 passed 706 bounded real envelope
+invocations under strict C11/ASan/UBSan. Android arm64 job 144686003542 and
+x86_64 job 144686003647 passed actual NDK27/API24 envelope compilation,
+preprocessed target selection and ELF class/machine checks. The v7 job passed
+its existing gates and intentionally skipped the two-ABI envelope probe.
+No Android execution or composed driver acceptance follows from these probes.
+
+Cloud 47227623279 and OHOS 47227623374 also succeeded. App 47227623295
+Android job 144688768953 failed before application compilation: Maven Central
+returned HTTP 429 for Kotlin 2.0.21 dependencies through all three bounded
+attempts. Apple and other App jobs remain pending; PR #6 is not all green.
+Root retains unchanged-SHA retry/merge ownership. PR #5 App 47201055564 has
+passed; its Apple 47201055736 still has two queued iOS simulator jobs.
+
+Root approved p3's independent three-field recommendation in
+`research/request-values-decision.md`. The separate value worktree starts at
+PR #6 head `6582104`, leaving existing CI candidates frozen. p2 owns its two
+production files; p4 owns the three tests; p3 reviews; root owns integration.
+The helper checks host ceilings only. Smaller package limits and complete
+action/path/options semantics remain later admission work.

@@ -1,5 +1,10 @@
 # Web implementation design
 
+The December 4 independent POST value slice is specified in
+`research/request-values-decision.md`: only timeoutMs, stdinPresent and argv
+host-ceiling checks, with later effective-limit and full-semantic admission
+still required. This does not adopt any HTTP/startup proposal.
+
 Contract: Next `67b384e0be946af43796852ceb920f15ee0b5c42` (amendment 5).
 Earlier dated decisions retain the authority under which they were reviewed.
 
