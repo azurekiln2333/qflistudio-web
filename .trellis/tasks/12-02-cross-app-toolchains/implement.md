@@ -1,8 +1,13 @@
 # Implementation plan
 
+Current source progress and the amendment-6 review are recorded in
+`research/web-source-progress-20261204.md`. PR #9 remains pending; PR #10
+and PR #11 are merged. The dated receipts below retain their original scope.
+
 - [x] Read amendment 2 exact Git diff and verify design blob.
 - [x] Read amendment 3 exact objects, review receipt and canonical vectors.
 - [x] Read amendment 4 exact design, implement and review-receipt objects.
+- [x] Review amendment 5 package syntax and amendment 6 Web scope.
 - [x] Archive rollout acceptance and its immutable main package receipt.
 - [x] Complete rollout bookkeeping and final main checks at rollout source.
 - [x] Persist Android driver, OHOS receiver and producer research.
@@ -13,6 +18,8 @@
 - [x] Merge the owned-request reader after exact-head hosted checks.
 - [ ] Implement independent Android extension packaging and driver via PR.
 - [x] Receive green Core codec/catalog/receiver source pin `97cad7ed`.
+- [x] Compile the accepted Core receiver with Web's API24 SDK in PR #10.
+- [x] Stage and verify the canonical disabled Web profiles in PR #11.
 - [ ] Integrate canonical capabilities and OHOS receiver adapter.
 - [ ] Receive green Next UID gate/action/verifier/test pins.
 - [ ] Wire candidate/gate/promotion and prove actual declared capabilities.

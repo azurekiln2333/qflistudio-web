@@ -5,8 +5,12 @@ The December 4 independent POST value slice is specified in
 host-ceiling checks, with later effective-limit and full-semantic admission
 still required. This does not adopt any HTTP/startup proposal.
 
-Contract: Next `67b384e0be946af43796852ceb920f15ee0b5c42` (amendment 5).
+Contract: Next `b3c53351fd01cc3dd6996aa910e9bbbaa302098d` (amendment 6),
+design blob `8d87159148ffc43ff8a2d9e93023e868bcd394f1`.
 Earlier dated decisions retain the authority under which they were reviewed.
+The exact review and independent hosted receipts are recorded in
+`research/web-source-progress-20261204.md`. A6 changes JSON Android product
+applicability only; it does not change the Web protocol or adopt HTTP drafts.
 
 The Android extension is separate from the Flutter Web app. The extension
 owns a real preview PIE driver and inventoried Nginx runtime. Next owns the
@@ -247,7 +251,7 @@ pending their separate owners.
 
 ## Amendment 5 and private envelope decision — December 4, 2026
 
-Current authority is Next `67b384e0be946af43796852ceb920f15ee0b5c42`,
+Authority at this receipt was Next `67b384e0be946af43796852ceb920f15ee0b5c42`,
 design blob `40c81bc0e2da3c9339ecaab8c0069627d92c637a`, implement blob
 `cc147c9026accc8ce5632305d81b9c73c28178cc`, receipt blob
 `2a0be7a9317f6caf8ad8f40047a21e12ffec86a0`. Root inspected the exact Git

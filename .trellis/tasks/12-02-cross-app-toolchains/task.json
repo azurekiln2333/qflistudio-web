@@ -9,15 +9,18 @@
   "assignee": "lichengyu",
   "createdAt": "2026-12-03",
   "completedAt": null,
-  "branch": "feat/toolchain-output-dir-20261204",
+  "branch": "feat/toolchain-request-views-20261204",
   "base_branch": "main",
-  "commit": "a48b9e793d60c01f1c6086df12b58ca286f090c8",
-  "pr_url": "https://github.com/azurekiln2333/qflistudio-web/pull/8",
+  "commit": "bdeae623e787ae1cbea89971c6a2edd9b0e3c775",
+  "pr_url": null,
   "children": [],
   "parent": null,
   "meta": {
-    "contractSha": "67b384e0be946af43796852ceb920f15ee0b5c42",
-    "contractDesignBlob": "40c81bc0e2da3c9339ecaab8c0069627d92c637a",
+    "contractSha": "b3c53351fd01cc3dd6996aa910e9bbbaa302098d",
+    "contractDesignBlob": "8d87159148ffc43ff8a2d9e93023e868bcd394f1",
+    "latestMergedMainSha": "f984a1bd22af106923e515ea27b6024b44017277",
+    "openPrUrl": "https://github.com/azurekiln2333/qflistudio-web/pull/9",
+    "openPrHeadSha": "932bc1ab391a2e881a0cb727e234e913a6fb7176",
     "coreImplementationSha": "97cad7ed134f6f9f3f1dae00a1a4a51586b4a524",
     "nextGateImplementationSha": null
   }
