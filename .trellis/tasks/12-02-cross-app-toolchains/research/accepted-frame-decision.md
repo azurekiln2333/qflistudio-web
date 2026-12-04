@@ -13,6 +13,9 @@ Add only `native/toolchain/events/qfli_accepted_frame.h` and `.c`, plus
 three dedicated tests and existing native workflow/spec integration. Root
 owns the header, decisions, integration and Git. p2 owns the implementation;
 p5 owns the harness/corpus/shell wrapper. Peers must preserve other changes.
+After upstream Pi failures, root takes the implementation; native
+accepted_tests takes the three tests and arkts_ci the workflow. p2/p4 now
+review read-only. The API and scope above are unchanged.
 
 `qfli_accepted_frame_encode(const qfli_json_doc *doc, unsigned char *buffer,
 size_t capacity, size_t *written)` returns OK, PRE_REJECT, NO_SPACE or
