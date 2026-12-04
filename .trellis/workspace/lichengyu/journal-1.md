@@ -5,8 +5,6 @@
 
 ---
 
-
-
 ## Session 1: WebForge store audit and offline curriculum delivery
 <!-- trellis-session: v=2 fp=a0cdf9598e344bc0 -->
 
@@ -40,34 +38,6 @@ Offline five-page UI, both terminals and 301 tutorials/examples verified; final 
 ### Status
 
 [OK] **Completed**
-
-## Session 4: Merge cross-app toolchain foundations and close main CI
-<!-- trellis-session: v=2 -->
-
-**Date**: 2026-12-04
-**Task**: Cross-app toolchain foundation slices
-**Branch**: `main`
-
-### Summary
-
-Merged project-file, request-envelope and request-value slices into main at
-`a48b9e793d60c01f1c6086df12b58ca286f090c8`. The five required main workflows
-all passed: Cloud `47264911784`, Native `47264911785`, Native OHOS
-`47264911919`, App packages `47264911914`, and Native Apple `47264911738`.
-The final Apple device-arm64 job `144813069043` ran at `05:25:02Z` and passed
-at `05:25:47Z`.
-
-### Status
-
-[OK] Foundation slices merged and main CI green. Full Android extension, OHOS
-receiver and runtime acceptance remain blocked by missing green Core/Next
-implementation pins.
-
-### Next Steps
-
-- Configure Android distribution signing and WebForge-specific OHOS signing, then verify current signed OHOS package on device.
-
-
 ## Session 2: WebForge storage cleanup preserving Android and OHOS builds
 <!-- trellis-session: v=2 fp=9213da8638db8a75 -->
 
@@ -103,8 +73,6 @@ Reduced workspace from 39.5 GiB to 4.8 GiB while retaining incremental caches. A
 ### Next Steps
 
 - WebForge-specific distribution signing and signed OHOS device verification remain tracked by the existing release-readiness task.
-
-
 ## Session 3: Accept Web rollout and stage cross-app contract research
 <!-- trellis-session: v=2 fp=60e99b777c2de016 -->
 
@@ -128,3 +96,50 @@ PR 1 merged after green checks. Five push/main workflows at44b811c and all six p
 ### Status
 
 [OK] **Completed**
+## Session 4: Merge cross-app toolchain foundations and close main CI
+<!-- trellis-session: v=2 -->
+
+**Date**: 2026-12-04
+**Task**: Cross-app toolchain foundation slices
+**Branch**: `main`
+
+### Summary
+
+Merged project-file, request-envelope and request-value slices into main at
+`a48b9e793d60c01f1c6086df12b58ca286f090c8`. The five required main workflows
+passed: Cloud `47264911784`, Native `47264911785`, Native OHOS
+`47264911919`, App packages `47264911914`, and Native Apple `47264911738`.
+The final Apple device-arm64 job `144813069043` ran at `05:25:02Z` and passed
+at `05:25:47Z`.
+
+### Status
+
+[OK] Foundation slices merged and main CI green. Full Android extension, OHOS
+receiver and runtime acceptance remain open.
+
+### Next Steps
+
+- Complete the Web-owned Android extension, OHOS receiver adapter and runtime gates.
+## Session 5: Accept Core source and close exact-main platform CI
+<!-- trellis-session: v=2 -->
+
+**Date**: 2026-12-04
+**Task**: Cross-app toolchain Core handoff and main CI
+**Branch**: `main`
+
+### Summary
+
+Core accepted implementation `97cad7ed134f6f9f3f1dae00a1a4a51586b4a524`.
+Core run `47254204593` passed nine jobs and consumer run `47254204633` passed
+two jobs. The ArkTS fixture used API26, so Web API24 compatibility still needs
+its own hosted integration check.
+
+Main `2aa2f6663ecf2dc4de950137976f0457788b1bcb` passed Cloud `47275416208`,
+Native `47279699046`, Native OHOS `47279699064`, Native Apple `47279699100`
+and App packages `47279767850`. Apple job `144862000242` completed at
+`07:34:08Z`; App release job `144886316157` was skipped for the non-tag run.
+
+### Status
+
+[OK] Core source acceptance and exact-main platform CI are recorded. Web
+receiver integration, Next gate pins and runtime/device acceptance remain open.

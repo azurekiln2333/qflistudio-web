@@ -344,4 +344,33 @@ publication evidence.
 The three independent toolchain slices are merged and covered by hosted Linux
 and Android checks. Full Android extension packaging, OHOS receiver
 integration, section 10 handoff, and runtime acceptance remain open because
-the required green Core and Next implementation pins are still absent.
+the Next gate implementation pin and dependent Web runtime evidence are still
+absent.
+
+## Core acceptance correction — December 4, 2026
+
+Core accepted implementation `97cad7ed134f6f9f3f1dae00a1a4a51586b4a524`.
+The immutable receipt is at Core commit `0fff0893c8faee2d2a6f72d5c703d5d9acdbe74a`,
+blob `2adbaa469ba2178c3a903ff133572d4a7ddf1ad5`. Core run `47254204593`
+passed all nine jobs, including generation/synchronization and the receiver
+contract suite. Consumer run `47254204633` passed both official and OHOS
+consumer jobs.
+
+The accepted ArkTS fixture compiled the exact merge with SDK `26.0.0.105`,
+API 26 and tools `26.0.0.821`. Web remains on its pinned Core SHA
+`b756b2eaf9fb941d6bdad30a7ba4262d7341e2ce` and its OHOS workflow uses API
+24. Core acceptance removes the missing-source blocker but does not prove
+Web API24 integration, caller identity, URI grants, runtime behavior,
+signing or release promotion. Before the Web-only receiver update, map
+`ReceiverPorts` and `ReceiverPreparationControl`, synchronize the accepted
+sources, and compile them under the Web-pinned API24 hosted toolchain.
+
+## Exact-main CI closure — December 4, 2026
+
+Main commit `2aa2f6663ecf2dc4de950137976f0457788b1bcb` passed the five
+required workflow families. Cloud `47275416208`, Native `47279699046`,
+Native OHOS `47279699064`, Native Apple `47279699100` and App packages
+`47279767850` all completed successfully. Apple job `144862000242` was
+the final queued job and completed at `07:34:08Z`. App jobs produced all
+six platform packages; `Publish GitHub Release` job `144886316157` was
+skipped for the non-tag run.

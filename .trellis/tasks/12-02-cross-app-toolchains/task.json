@@ -18,7 +18,7 @@
   "meta": {
     "contractSha": "67b384e0be946af43796852ceb920f15ee0b5c42",
     "contractDesignBlob": "40c81bc0e2da3c9339ecaab8c0069627d92c637a",
-    "coreImplementationSha": null,
+    "coreImplementationSha": "97cad7ed134f6f9f3f1dae00a1a4a51586b4a524",
     "nextGateImplementationSha": null
   }
 }
