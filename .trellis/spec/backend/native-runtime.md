@@ -369,3 +369,34 @@ job. Existing Android matrix rows compile/link the same production source at
 NDK 27.0.12077973/API 24; the isolated probe is not shipped or executed. These
 gates do not establish real Android UID, SELinux/fdsan or composed PRE/POST
 event behavior. Retain the independent Next snapshot lease requirement.
+
+### 13. Request correlation envelope
+
+`native/toolchain/request/qfli_request_envelope.h` checks a real opaque JSON
+document without allocation, IO or mutation. It returns OK/PRE_REJECT and six
+borrowed STRING token pointers, valid only while their document lives. Clear
+every supplied pointer on failure; null input/output rejects. Walk direct pairs
+by parent/end and compare complete decoded keys; nested names cannot supply
+correlation fields. Keep the root's 13-key set and four-key lease closed.
+
+Only protocol, sessionId and lease are required at this stage. Known semantic
+fields may be missing, wrongly typed, fractional/exponent numbers or contain
+decoded NUL. Their rejection belongs after accepted in a future caller. Keep
+JSON/Unicode/duplicate-key rejection in the existing syntax parser.
+
+Next amendment 5 requires decoded packageName fullmatch
+`[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+`, 3..223 ASCII bytes.
+No Web-only identity, catalog membership, folding, locale classes or separate
+segment ceiling. Preserve exact positive decimal-string version up to signed
+64-bit max, lowercase session/digest hex, and exact compiled ABI. The source
+selects arm64-v8a/x86_64 only from actual compiler builtins; unsupported or
+ambiguous targets fail compilation. No request/environment/test ABI selector.
+
+The Linux gate uses the actual parser/checker and owned-reader composition,
+strict C11/ASan/UBSan, A46 vectors, exact stage counts, output clearing, raw-input
+release before checking, and two live document lifetimes. Test reports do not
+simulate a driver JSONL protocol. Keep all commands hosted and bounded.
+Actual NDK arm64/x64 compilation additionally checks compiler builtins, the
+preprocessed production ABI constant and ELF class/machine. Probe outputs stay
+outside shipped payloads. Those probes do not prove Android runtime matching;
+no helper test establishes accepted ordering, snapshot identity or preview.
