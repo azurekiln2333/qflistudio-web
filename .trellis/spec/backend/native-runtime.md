@@ -334,3 +334,38 @@ actual fd counts and ASan/UBSan suite. The final executable intentionally has
 real libc references from its harness, so it is the wrong object for this gate.
 Wrong: trust command-line macro spelling as interception proof. Correct: load
 libc declarations before remapping source calls and check actual object symbols.
+
+### 12. Confined project input descriptors
+
+`native/toolchain/files/qfli_project_files.h` is a separate private Linux/Android
+API. The caller supplies already-valid decoded UTF-8 slices after envelope
+acceptance. The helper validates path bytes and opens descriptors; it neither
+decodes JSON nor emits protocol events or proves snapshot provenance.
+
+`qfli_project_root_open` accepts an absolute canonical path up to 4096 bytes,
+with one leading slash, no repeated/trailing slash or dot/dot-dot components.
+`/` is lexical input subject to the same owned/readable-directory checks.
+Root spelling has no entry-character or 64-component restriction. Traverse
+component-wise using no-follow O_PATH intermediates so long absolute paths
+and search-only system ancestors work. The final caller-owned root is a
+readable O_RDONLY directory with CLOEXEC and actual effective-UID ownership.
+
+`qfli_project_entry_open` borrows that live root and never closes or changes
+it. Require fstat directory/effective-UID checks and F_GETFL O_RDONLY without
+O_PATH. Entry is at most 240 UTF-8 bytes and 64 components; reject absolute,
+colon, backslash, NUL/C0/DEL, empty/dot/dot-dot and symlink components. Preserve
+valid Unicode/spaces and ordinary leading-dot filenames. The returned owned
+fd is O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_NONBLOCK, regular and effective-UID owned.
+There is no request-file 64-KiB content ceiling, exact 0600/0700 mode or
+single-hard-link requirement. All failures leave output -1 and retire newly
+acquired fds exactly once; Linux close errors never trigger close retry.
+
+The Linux hosted harness uses real non-root fixtures, mandatory wrong-owner
+and root-owned 0111 setup, exact byte/component limits, descriptor identity,
+readability, lifetime and deterministic fault/replacement checks. Keep its
+post-libc-header interposition confined to the library object and audit its
+actual symbols. Run strict C11 with ASan/UBSan through the pull_request Native
+job. Existing Android matrix rows compile/link the same production source at
+NDK 27.0.12077973/API 24; the isolated probe is not shipped or executed. These
+gates do not establish real Android UID, SELinux/fdsan or composed PRE/POST
+event behavior. Retain the independent Next snapshot lease requirement.

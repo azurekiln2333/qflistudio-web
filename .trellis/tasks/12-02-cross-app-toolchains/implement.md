@@ -10,7 +10,7 @@
 - [ ] Review bounded implementation files and hosted tests.
 - [x] Merge the reviewed Android Nginx output-directory PR after hosted checks.
 - [x] Merge the independent JSON syntax library after exact-head hosted checks.
-- [ ] Merge the owned-request reader after exact-head hosted checks.
+- [x] Merge the owned-request reader after exact-head hosted checks.
 - [ ] Implement independent Android extension packaging and driver via PR.
 - [ ] Receive green Core codec/catalog/receiver source pin.
 - [ ] Integrate canonical capabilities and OHOS receiver adapter.
@@ -121,8 +121,9 @@ includes this main through a normal merge, without rewriting branch history.
 
 Next acknowledged that lease.packageName syntax needs a separate reviewed
 clarification. Do not substitute exact Web package equality for the missing
-grammar. Frozen authority remains `2ceb001`; HTTP/startup drafts and Core/Next
-implementation acceptance remain pending.
+grammar. At this receipt's review time, frozen authority was `2ceb001`;
+the amendment-4 receipt below supersedes that documentation pin. HTTP/startup
+drafts and Core/Next implementation acceptance remain pending.
 
 At corrected head `550534a7b2f1cee2d43976462a83923949d8d47b`, Native
 47163323737 Linux job 144456497489 stopped in the symbol audit before
@@ -145,3 +146,92 @@ Amendment 4 supersedes the current documentation authority with Next `bd9a9e5`.
 Its A45 engine/archive/artifact checks belong to future implemented boundaries;
 they do not change this reader or the pending envelope packageName grammar.
 No new implementation acceptance follows from the contract receipt.
+
+## Reader hosted behavior receipt — December 4, 2026
+
+Exact PR #4 head `ad59c369cd6184b9affd7618044476ddec37b59f` passed
+Native run 47169652974. Linux job 144479386237 passed all eight required
+interposition-symbol checks, 34 measured syscall/allocation failure ordinals,
+32 EINTR ordinals, short reads, 64 read/release cycles, mandatory real non-root
+owner/mode/search-only fixtures, mutation/replacement checks and the complete
+reader/release suite under strict C11 and ASan/UBSan. The JSON corpus also
+passed. Android jobs 144479385577, 144479385963 and 144479386377 passed the
+reader compile/link probes for arm64-v8a, armeabi-v7a and x86_64 respectively.
+Those are Bionic compilation gates, not Android runtime/UID acceptance.
+PR #4 merge remains gated by all exact-head workflows.
+
+At main `c1dea4ae2fee6c6311b71ea1724351b0af71fee2`, App 47151625337
+attempt 2 and dispatched Native Apple 47156997666 have now succeeded, joining
+Cloud 47151625115, Native 47151625068 and OHOS 47151625189. The earlier
+cancelled Apple push run remains historical. App's failed Android job was
+rerun; successful jobs retained from attempt 1 were not rebuilt in attempt 2.
+This closes the pending named main gates in the earlier JSON merge receipt.
+
+## Next independent slice — December 4, 2026
+
+Root created `feat/toolchain-project-files-20261204` from reviewed reader head
+`ad59c369`. The approved decision is `research/project-files-decision.md`.
+Its production/test file ownership is disjoint; root alone edits workflows,
+specs and task records. Complete source review and hosted Linux/Android gates
+before merging. Reader PR #4 must merge first. No envelope, HTTP, Core or Next
+implementation acceptance is added by this slice.
+
+Earlier research documents use their dated input revisions: amendment 3 in
+`android-preview-driver.md`, `native-listener-proposal-review.md` and
+`nginx-inherited-listener.md`; amendment 2 in `ohos-preview-receiver.md`.
+Their present-tense authority wording describes the original review time,
+not a replacement for the current amendment-4 PRD/design/task pin.
+The `request-parser-corpus.md` malformed-packageName row is a pending category,
+not an executable spelling predicate; Next must supply the exact grammar.
+
+## Reader merge and project source receipt — December 4, 2026
+
+PR #4 head `ad59c369cd6184b9affd7618044476ddec37b59f` passed all five
+workflows: Cloud 47169652862, Native 47169652974, OHOS 47169652926,
+App 47169653179 attempt 1 and Apple 47169652976 attempt 2. Apple's first
+attempt could not acquire a macOS arm64 runner; job 144479191285 had runner
+0 and no steps. Attempt 2 job 144555564914 acquired runner 1000012720 and
+passed every step at 20:06:51–20:07:38 UTC on December 3. The other four
+successful Apple jobs were carried from attempt 1. App's eight source/package
+jobs executed successfully; its non-tag release publication remained skipped.
+
+Root merged as `8d5cac3651e7417e1ce1bd878bb02784e7b5eec8`, deleted both
+reader branch refs and moved its detached worktree into ARecyclerBin. All five
+main workflows triggered automatically: Cloud 47193441209, Native 47193440875,
+OHOS 47193441198, Apple 47193441197 and App 47193441189. They are pending;
+PR success is not substituted for final-main results.
+
+Project-files draft PR #5 now targets main. After p2's upstream interruption,
+root took ownership of its production header/source, committed as `d105ae4`.
+p2 and p3 review read-only; p4 still owns the four test files. This supersedes
+the initial implementation ownership in the decision document, without changing
+the approved API. Root merged main normally; no pushed history was rewritten.
+
+Root and p2 reviewed the new project source and workflow by inspection. No
+blocking source defect was found; actual hosted compilation and behavior are
+still required. The p4 corpus uses six object-only syscall remaps, measured
+error/EINTR and paired cleanup injection, actual process-fd accounting and
+retained descriptor/content checks. Mandatory fixtures cover exact path limits,
+real ownership/readability, search-only ancestors, special files, and held-inode
+replacement. No local build/test/analyzer ran.
+
+## Package grammar proposal review — December 4, 2026
+
+Root and p2 ACK reviewed proposal
+`7e6dacc838b65684c2ccd0f4798c0a7558431b9f`, draft blob
+`b5b1e9b17f6ff60d460edea6b973b03b731ac970`. Its complete decoded ASCII
+segment grammar and explicit 3..223-byte ceiling preserve the frozen syntax,
+snapshot-identity and accepted-lease correlation split. A syntactically valid
+other package remains correlatable and is echoed exactly; catalog/installed
+binding is Next's separate check. The proposed ceiling is not treated as a
+universal Android API-29 fact or the release-record testApk limit. ACK was sent
+to Next w6D:p1. A4 remains current until an immutable amendment is frozen; this
+review authorizes no implementation or acceptance claim.
+
+PR #5 Native 47196852906, Linux job 144577287634, compiled the new helper and
+harness and passed the six-wrapper symbol audit at `aa1df26`. Python fixture
+fingerprinting then passed a bytes path to pathlib.Path, which rejects bytes.
+Use the built-in binary open, which preserves the bytes pathname, to read the
+fixture checksum. No production behavior or assertion is changed. The reader
+and JSON gates passed earlier in that same job; project runtime acceptance is
+still pending.
