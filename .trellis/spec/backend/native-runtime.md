@@ -400,3 +400,31 @@ Actual NDK arm64/x64 compilation additionally checks compiler builtins, the
 preprocessed production ABI constant and ELF class/machine. Probe outputs stay
 outside shipped payloads. Those probes do not prove Android runtime matching;
 no helper test establishes accepted ordering, snapshot identity or preview.
+
+### 14. POST request value host ceilings
+
+`native/toolchain/request/qfli_request_values.h` checks only timeoutMs,
+stdinPresent and argv in a real strict JSON document. Its caller first validates
+the envelope and emits accepted. This helper is silent, allocation-free and
+IO-free; tests report stage outcomes rather than driver events. Other semantic
+fields and smaller package limits require later checks before execution.
+
+Require an integer NUMBER lexeme in 1000..120000, a native JSON boolean and an
+ARRAY of at most 64 STRINGs. Reject fractional/exponent timeouts without
+coercion. Count decoded UTF-8 argv bytes: at most 4096 per argument and 16384 in
+total, excluding separators and terminators. Reject decoded NUL; preserve empty
+strings, other controls, Unicode and order. Check bounds before arithmetic.
+
+Return scalars and at most 64 actual borrowed STRING token pointers. Every
+failure zeroes every scalar and pointer. Traverse direct members only, retain
+document immutability and never access a view after its document is freed.
+Do not infer stdinPresent from input bytes or select an action's stdinPolicy.
+Effective limits remain min(package,host), including smaller/zero argv caps.
+
+The hosted Linux suite uses real reader/parser/envelope/value composition,
+strict C11/ASan/UBSan, exact stage counts, raw-input destruction, decoded byte
+boundaries, independent document lifetimes and an object import audit. Android
+arm64/x64 compiles and links the same production objects and a narrow actual
+target harness branch with NDK27/API24; it never executes that branch. Keep
+Linux allocator guards and sanitizers out of the Android probe. Neither gate
+establishes full semantic admission, Android runtime or preview readiness.
