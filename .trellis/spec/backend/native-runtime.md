@@ -452,3 +452,24 @@ must prove interception. Two-ABI NDK27/API24 compilation links production source
 with strict warnings and undefined-symbol failure and checks ELF class/machine.
 The isolated DSO is diagnostic only. These checks do not establish actual Android
 Next UID, SELinux/fdsan, session ownership or composed preview acceptance.
+
+### 16. POST request field views
+
+`native/toolchain/request/qfli_request_views.h` checks six required direct-root
+STRING fields and optional OBJECT options in a strict-parser document. It
+returns actual borrowed tokens for action, language, projectRoot, entry,
+outputDir, assetsRoot and options; absent options is NULL. All supplied pointers
+are cleared on failure. The helper is silent and performs no allocation, IO or
+document mutation. Token/text lifetime ends when the owning document is freed.
+
+Content remains opaque at this layer. Empty strings, decoded NUL, unknown
+selector spellings and arbitrary options descendants may pass the type check.
+Later selectors, paths, assets provenance and closed options checks must still
+admit the request. The real caller validates the envelope and emits accepted
+before semantic checks. Tests count real stages without simulating that event.
+
+The hosted Linux gate composes the actual reader/parser/envelope/views, destroys
+raw input before checking, audits object imports and checks borrowed identities,
+failure clearing, immutability and independent document lifetimes. Actual
+NDK27/API24 arm64/x64 probes compile and link a narrow harness branch without
+executing it. No probe joins a shipping payload; v7 keeps its existing coverage.
