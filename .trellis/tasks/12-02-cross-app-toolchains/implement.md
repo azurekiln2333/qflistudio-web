@@ -7,7 +7,7 @@
 - [x] Complete rollout bookkeeping and final main checks at rollout source.
 - [x] Persist Android driver, OHOS receiver and producer research.
 - [ ] Resolve section 10 handoff details with Next owner.
-- [ ] Review bounded implementation files and hosted tests.
+- [x] Review bounded implementation files and hosted tests.
 - [x] Merge the reviewed Android Nginx output-directory PR after hosted checks.
 - [x] Merge the independent JSON syntax library after exact-head hosted checks.
 - [x] Merge the owned-request reader after exact-head hosted checks.
@@ -16,8 +16,8 @@
 - [ ] Integrate canonical capabilities and OHOS receiver adapter.
 - [ ] Receive green Next UID gate/action/verifier/test pins.
 - [ ] Wire candidate/gate/promotion and prove actual declared capabilities.
-- [ ] Merge exact-head green PRs, recycle worktrees and close branch refs.
-- [ ] Verify final main workflows and record immutable evidence.
+- [x] Merge exact-head green PRs, recycle worktrees and close branch refs.
+- [x] Verify final main workflows and record immutable evidence.
 
 Research ownership: p3 Android handoff; p4 OHOS adapter; p5 producer gates.
 No source implementation begins before root reviews the relevant research and
@@ -326,3 +326,22 @@ PR #6 head `6582104`, leaving existing CI candidates frozen. p2 owns its two
 production files; p4 owns the three tests; p3 reviews; root owns integration.
 The helper checks host ceilings only. Smaller package limits and complete
 action/path/options semantics remain later admission work.
+
+## Final main receipt — December 4, 2026
+
+Main reached `a48b9e793d60c01f1c6086df12b58ca286f090c8`. All five required
+push workflows for that exact SHA completed successfully: Cloud checks
+`47264911784`, Native build `47264911785`, Native OHOS build `47264911919`,
+App packages `47264911914`, and Native Apple build `47264911738`.
+
+Native Apple initially waited on the iOS device arm64 hosted runner. Its final
+job `144813069043` executed at `05:25:02Z` and completed successfully at
+`05:25:47Z`; the other four Apple jobs also completed successfully. App
+packages produced all eight source/package checks successfully; its non-tag
+`Publish GitHub Release` job `144823770957` was skipped and supplies no
+publication evidence.
+
+The three independent toolchain slices are merged and covered by hosted Linux
+and Android checks. Full Android extension packaging, OHOS receiver
+integration, section 10 handoff, and runtime acceptance remain open because
+the required green Core and Next implementation pins are still absent.

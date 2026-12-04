@@ -41,6 +41,28 @@ Offline five-page UI, both terminals and 301 tutorials/examples verified; final 
 
 [OK] **Completed**
 
+## Session 4: Merge cross-app toolchain foundations and close main CI
+<!-- trellis-session: v=2 -->
+
+**Date**: 2026-12-04
+**Task**: Cross-app toolchain foundation slices
+**Branch**: `main`
+
+### Summary
+
+Merged project-file, request-envelope and request-value slices into main at
+`a48b9e793d60c01f1c6086df12b58ca286f090c8`. The five required main workflows
+all passed: Cloud `47264911784`, Native `47264911785`, Native OHOS
+`47264911919`, App packages `47264911914`, and Native Apple `47264911738`.
+The final Apple device-arm64 job `144813069043` ran at `05:25:02Z` and passed
+at `05:25:47Z`.
+
+### Status
+
+[OK] Foundation slices merged and main CI green. Full Android extension, OHOS
+receiver and runtime acceptance remain blocked by missing green Core/Next
+implementation pins.
+
 ### Next Steps
 
 - Configure Android distribution signing and WebForge-specific OHOS signing, then verify current signed OHOS package on device.
