@@ -800,6 +800,7 @@ jobs:
             echo "HOS_SDK_HOME=$sdk"
             echo "NODE_HOME=$root/tool/node"
             echo "QFLI_OHOS_SDK_API=$api"
+            echo "QFLI_OHOS_VERIFIED_TOOLS_SHA256=$archive_sha"
           } >> "$GITHUB_ENV"
           {
             echo "$root/bin"
@@ -815,6 +816,20 @@ jobs:
           "$root/bin/ohpm" config set registry https://ohpm.openharmony.cn/ohpm/
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends libgl1-mesa-dev
+
+      - name: Compile synchronized Core receiver sources with HarmonyOS API 24
+        timeout-minutes: 15
+        env:
+          RECEIVER_CORE_REF: 97cad7ed134f6f9f3f1dae00a1a4a51586b4a524
+        run: |
+          receiver_core="$(mktemp -d "$RUNNER_TEMP/receiver-core.XXXXXXXX")"
+          git -C "$receiver_core" init --quiet
+          git -C "$receiver_core" fetch --quiet --depth=1 --no-tags \
+            https://github.com/azurekiln2333/qflistudio-core.git "$RECEIVER_CORE_REF"
+          git -C "$receiver_core" checkout --quiet --detach FETCH_HEAD
+          test "$(git -C "$receiver_core" rev-parse HEAD)" = "$RECEIVER_CORE_REF"
+          python3 -B scripts/ci/compile_ohos_receiver_api24.py "$receiver_core" \
+            2>&1 | tee build/ci/logs/receiver-api24.log
 
       - name: Install the pinned public OpenHarmony native SDK
         run: |
