@@ -1,8 +1,16 @@
 # Implementation plan
 
 Current source progress and the amendment-6 review are recorded in
-`research/web-source-progress-20261204.md`. PR #9 remains pending; PR #10
-and PR #11 are merged. The dated receipts below retain their original scope.
+`research/web-source-progress-20261204.md`. PR #9 merged as `82c172b` after
+all five exact-head workflows succeeded; PR #10 and PR #11 are also merged.
+The dated receipts below retain their original scope.
+
+The next independent slice is the pure accepted-frame encoder specified in
+`research/accepted-frame-decision.md`. It consumes the actual parsed envelope
+and copies a complete frame into caller storage. Root owns production after
+Pi provider interruptions; native agents own tests/workflow and independent
+review. This does not implement stdout transport or start a preview action.
+Its own exact-head hosted validation remains pending.
 
 - [x] Read amendment 2 exact Git diff and verify design blob.
 - [x] Read amendment 3 exact objects, review receipt and canonical vectors.
@@ -481,3 +489,20 @@ after the real envelope succeeds. It checks borrowed token identity, output
 clearing, decoded bytes and document lifetime. Android probes compile and
 link the actual API24 arm64-v8a and x86_64 targets. Hosted acceptance for
 these changes and the external launch/device gates remain open.
+
+## Terminal-frame constructors — December 5, 2026
+
+Root approves the independent pure done/error byte constructors in
+`research/terminal-frame-decision.md`, after p3 reviewed the actual header
+against frozen A6 section 6.3. p2 owns the C implementation, p4 the three
+tests and Native workflow additions, and root the header/records/spec/Git.
+The helper rechecks the actual envelope, validates typed terminal parameters
+and strict UTF-8 error text, then preflights complete deterministic JSONL bytes.
+It has no fd writes, event-state machine, action admission or runtime effects.
+
+The independent test review ACKs harness SHA-256
+`68d2d4350f15691e1cd36382f631c3798b3391dd0336beefe0bd3f46278d5cc7`,
+Python `8257fc83f48938421a8953fb05bb6a5ba83fe807f3e1bf134c99bb497170187f`
+and shell `79c372782fabd0503d2ee55029115df4ee8f9e21e9b782e04885878079ebb7a7`.
+Hosted execution remains the acceptance gate. PR #12 stays at exact head
+`d0c5d0b757b266ca7a4df31c573c2b189f7eec2f` while this branch proceeds from it.

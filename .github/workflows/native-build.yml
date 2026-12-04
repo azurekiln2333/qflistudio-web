@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - .github/workflows/native-build.yml
+      - scripts/test_toolchain_terminal_frame.sh
       - scripts/build_nginx_*.sh
       - scripts/nginx_cc.sh
       - scripts/build_web_syntax.py
@@ -16,6 +17,7 @@ on:
       - scripts/test_toolchain_json.sh
       - scripts/test_toolchain_request_files.sh
       - scripts/test_toolchain_project_files.sh
+      - scripts/test_toolchain_accepted_frame.sh
       - scripts/test_toolchain_request_envelope.sh
       - scripts/test_toolchain_request_values.sh
       - scripts/test_toolchain_request_views.sh
@@ -28,6 +30,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/native-build.yml
+      - scripts/test_toolchain_terminal_frame.sh
       - scripts/build_nginx_*.sh
       - scripts/nginx_cc.sh
       - scripts/build_web_syntax.py
@@ -37,6 +40,7 @@ on:
       - scripts/test_toolchain_json.sh
       - scripts/test_toolchain_request_files.sh
       - scripts/test_toolchain_project_files.sh
+      - scripts/test_toolchain_accepted_frame.sh
       - scripts/test_toolchain_request_envelope.sh
       - scripts/test_toolchain_request_values.sh
       - scripts/test_toolchain_request_views.sh
@@ -87,6 +91,16 @@ jobs:
         run: |
           bash scripts/test_toolchain_project_files.sh "$PWD/build/ci/linux/project-files test" \
             2>&1 | tee build/ci/linux/logs/toolchain-project-files-test.log
+
+      - name: Test toolchain accepted-frame encoding
+        run: |
+          bash scripts/test_toolchain_accepted_frame.sh "$PWD/build/ci/linux/accepted-frame test" \
+            2>&1 | tee build/ci/linux/logs/toolchain-accepted-frame-test.log
+
+      - name: Test toolchain terminal-frame encoding
+        run: |
+          bash scripts/test_toolchain_terminal_frame.sh "$PWD/build/ci/linux/terminal-frame test" \
+            2>&1 | tee build/ci/linux/logs/toolchain-terminal-frame-test.log
 
       - name: Test toolchain request correlation envelope
         run: |
@@ -254,6 +268,95 @@ jobs:
             sha256sum -- native/toolchain/files/qfli_output_dir.h \
               native/toolchain/files/qfli_output_dir.c "$output/libqfli_output_dir_link_check.so"
           } 2>&1 | tee "build/ci/android/$TARGET_ABI/logs/output-dir-cross-compile.log"
+
+      # The envelope and frame probe support only the actual 64-bit targets.
+      # armeabi-v7a keeps its existing gates and explicitly skips this probe.
+      - name: Cross-compile accepted-frame encoding without execution
+        if: matrix.abi == 'arm64-v8a' || matrix.abi == 'x86_64'
+        run: |
+          toolchain="$QFLI_ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64"
+          output="$PWD/build/ci/android/$TARGET_ABI/accepted-frame-link-check"
+          mkdir -p -- "$output"
+          (
+            set -euo pipefail
+            set -x
+            case "$TARGET_ABI" in
+              arm64-v8a) triple=aarch64-linux-android ;;
+              x86_64) triple=x86_64-linux-android ;;
+              *) exit 2 ;;
+            esac
+            target=(--target="${triple}24" --sysroot="$toolchain/sysroot")
+            flags=(-std=c11 -Wall -Wextra -Wpedantic -Werror -Wstrict-prototypes
+              -Wmissing-prototypes -O1 -fPIE -I native/toolchain/json
+              -I native/toolchain/request -I native/toolchain/events)
+            printf 'Accepted-frame compile/link only: ABI=%s NDK=%s API=24\n' \
+              "$TARGET_ABI" "$ANDROID_NDK_VERSION"
+            "$toolchain/bin/clang" --version
+            timeout --signal=TERM --kill-after=5s 30s \
+              "$toolchain/bin/clang" "${target[@]}" -dM -E -x c /dev/null \
+              > "$output/target-macros.txt"
+            for source in native/toolchain/json/qfli_json.c \
+                native/toolchain/request/qfli_request_envelope.c \
+                native/toolchain/events/qfli_accepted_frame.c \
+                test/native/toolchain_accepted_frame_harness.c; do
+              object="$output/$(basename "$source" .c).o"
+              timeout --signal=TERM --kill-after=5s 60s \
+                "$toolchain/bin/clang" "${target[@]}" "${flags[@]}" -c "$source" -o "$object"
+            done
+            timeout --signal=TERM --kill-after=5s 30s \
+              "$toolchain/bin/clang" "${target[@]}" -fPIE -pie -Wl,--no-undefined \
+              -Wl,-z,max-page-size=16384 "$output/qfli_json.o" \
+              "$output/qfli_request_envelope.o" "$output/qfli_accepted_frame.o" \
+              "$output/toolchain_accepted_frame_harness.o" -o "$output/accepted-frame-link-check"
+            python3 - "$output" "$TARGET_ABI" "$toolchain/bin/llvm-readelf" <<'PY'
+          from pathlib import Path
+          import re
+          import subprocess
+          import sys
+
+          output, abi, readelf = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+          expected, excluded, machine = {
+              "arm64-v8a": ("__aarch64__", "__x86_64__", "AArch64"),
+              "x86_64": ("__x86_64__", "__aarch64__", "Advanced Micro Devices X86-64"),
+          }[abi]
+          macros = (output / "target-macros.txt").read_text(encoding="utf-8")
+          for required in ("__ANDROID__", expected):
+              if not re.search(r"^#define " + required + r" 1$", macros, re.MULTILINE):
+                  raise RuntimeError("Missing actual Android target builtin")
+              print(f"Verified actual compiler builtin: {required}=1", flush=True)
+          if re.search(r"^#define " + excluded + r"\b", macros, re.MULTILINE):
+              raise RuntimeError("Ambiguous compiler target")
+          for name in ("qfli_json.o", "qfli_request_envelope.o", "qfli_accepted_frame.o",
+                       "toolchain_accepted_frame_harness.o", "accepted-frame-link-check"):
+              header = subprocess.check_output([readelf, "-hW", str(output / name)],
+                                               text=True, timeout=10)
+              print(f"=== {name} ===\n{header}", flush=True)
+              actual_class = re.search(r"^\s*Class:\s*(\S+)", header, re.MULTILINE)
+              actual_machine = re.search(r"^\s*Machine:\s*(.+)$", header, re.MULTILINE)
+              if (not actual_class or actual_class.group(1) != "ELF64" or
+                      not actual_machine or actual_machine.group(1).strip() != machine):
+                  raise RuntimeError("Wrong accepted-frame probe ELF class or machine")
+              if name == "accepted-frame-link-check":
+                  kind = re.search(r"^\s*Type:\s*(\S+)", header, re.MULTILINE)
+                  entry = re.search(r"Entry point address:\s*(0x[0-9a-fA-F]+)", header)
+                  if not kind or kind.group(1) != "DYN" or not entry or int(entry.group(1), 16) == 0:
+                      raise RuntimeError("Expected linked PIE with a nonzero entry point")
+          print(f"PASS: {abi} accepted-frame compile/link only; no Android execution", flush=True)
+          PY
+            sha256sum -- native/toolchain/json/qfli_json.h native/toolchain/json/qfli_json.c \
+              native/toolchain/request/qfli_request_envelope.h \
+              native/toolchain/request/qfli_request_envelope.c \
+              native/toolchain/events/qfli_accepted_frame.h \
+              native/toolchain/events/qfli_accepted_frame.c \
+              test/native/toolchain_accepted_frame_harness.c "$output/accepted-frame-link-check"
+          ) 2>&1 | tee "build/ci/android/$TARGET_ABI/logs/accepted-frame-cross-compile.log"
+
+      - name: Cross-compile terminal-frame encoding without execution
+        if: matrix.abi == 'arm64-v8a' || matrix.abi == 'x86_64'
+        run: |
+          bash scripts/test_toolchain_terminal_frame.sh \
+            "$PWD/build/ci/android/$TARGET_ABI/terminal-frame-link-check" --android "$TARGET_ABI" \
+            2>&1 | tee "build/ci/android/$TARGET_ABI/logs/terminal-frame-cross-compile.log"
 
       - name: Cross-compile two-ABI request envelope without execution
         if: matrix.abi == 'arm64-v8a' || matrix.abi == 'x86_64'

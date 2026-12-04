@@ -429,6 +429,56 @@ target harness branch with NDK27/API24; it never executes that branch. Keep
 Linux allocator guards and sanitizers out of the Android probe. Neither gate
 establishes full semantic admission, Android runtime or preview readiness.
 
+### Pure accepted-frame encoding
+
+`native/toolchain/events/qfli_accepted_frame.h` encodes a complete accepted
+JSONL frame into caller-owned bytes. The encoder itself calls the actual
+envelope checker; it does not accept fabricated token views or duplicate the
+correlation grammar. Known semantic fields remain opaque. Copy exact decoded
+ASCII correlation values, fixed seq 1 and a final LF, without a NUL terminator.
+The six validated alphabets require no general JSON string escaping.
+
+Preflight every part against remaining capacity before any write. Exact
+capacity succeeds; failure preserves all destination bytes and zeroes supplied
+written length. NULL buffer/written is INVALID_ARGUMENT; NULL document is
+PRE_REJECT. Doc, buffer and length storage must not overlap. No allocation,
+IO, diagnostics or mutable global state. Output survives document release.
+
+The hosted Linux gate checks real parser/envelope/encoder composition, exact
+bytes and decoded objects, all capacities through exact fit, guarded memory,
+failure clearing, input immutability and independent lifetimes under strict
+C11/O1/ASan/UBSan. An object import audit and allocation guard enforce the
+private dependency boundary. Actual NDK27/API24 arm64/x64 probes compile/link
+the same source with real builtins and verify ELF identity/nonzero PIE entry.
+They never execute or enter shipped payloads. A pure frame does not establish
+stdout emission, event sequence/terminal state, effective transport limits,
+driver admission, Android UID or preview readiness.
+
+### Pure terminal-frame encoding
+
+`native/toolchain/events/qfli_terminal_frame.h` constructs done/error frames
+from the actual rechecked envelope and typed terminal arguments. Require seq
+2..8192, done exitCode 0..255, error exitCode 1..255 and an exact 0/1 truncation
+flag. Error codes are the 19 frozen protocol tokens. Strict UTF-8 text is
+explicit-length and at most 4096 decoded bytes; empty/embedded-NUL/control
+text is encoded with JSON escaping. Malformed Unicode rejects without
+replacement. No argv/path content policy applies to diagnostic text.
+
+Preflight complete compact bytes before any destination change. Failure
+clears supplied written and preserves the destination. NULL buffer/written
+rejects before envelope validation, which precedes terminal argument checks.
+Success ends in LF without NUL and survives source release. Inputs and output
+storage must not overlap. Keep the encoder allocation-free and IO-free.
+It never proves prior accepted delivery, contiguous sequence, single terminal,
+effective budgets, process exit or admission. Those belong to the later writer.
+
+Hosted Linux tests compare independent exact bytes/closed objects, validate
+UTF-8 boundaries and malformed classes, all codes/scalars, capacity sweeps,
+unchanged failures, immutable inputs, NULL precedence and document/output
+lifetimes. Audit the terminal object and guard allocations at link. Actual
+NDK27/API24 arm64/x64 probes compile/link the same source and narrow harness
+branch and verify builtins/ELF; v7 skips this probe. Outputs never join packages.
+
 ### 15. Owned output directory acquisition
 
 `native/toolchain/files/qfli_output_dir.h` acquires an existing directory from
