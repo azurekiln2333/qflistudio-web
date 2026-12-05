@@ -506,3 +506,25 @@ Python `8257fc83f48938421a8953fb05bb6a5ba83fe807f3e1bf134c99bb497170187f`
 and shell `79c372782fabd0503d2ee55029115df4ee8f9e21e9b782e04885878079ebb7a7`.
 Hosted execution remains the acceptance gate. PR #12 stays at exact head
 `d0c5d0b757b266ca7a4df31c573c2b189f7eec2f` while this branch proceeds from it.
+
+## Terminal-frame hosted closure — December 5, 2026
+
+PR13 head `5f8221ac09837268c39987cdefdfa017befeb21c` passed all required PR
+workflow families and merged into main as
+`4469b8ce1336b37709502e413f23a7e7aa5c9499`. The exact main push runs all
+completed successfully: Cloud checks `47431921168`, Native OHOS build
+`47431921229`, App packages `47431921334`, Native build `47431921420`, and
+Native Apple build `47431921266`. Native jobs `145387127064`,
+`145387127453`, `145387127879`, and `145387127928` passed. Apple jobs
+`145387127046`, `145387127565`, `145387127596`, `145387127577`, and
+`145387127561` passed. App package jobs `145392556658`, `145392556650`,
+`145392556740`, `145392556626`, `145392556554`, and `145392557771` passed.
+The non-tag release job `145425345768` was skipped and supplies no publication
+evidence.
+
+The terminal-frame and accepted-frame worktrees moved to
+`E:/MyNewProjects/Temp/ARecyclerBin/`; their local and remote branch refs were
+removed. No open PR remains. The task stays `in_progress` because the immutable
+Next gate implementation, NextUID/harness, uploader/verifier/attestation,
+API29/16KiB APK receipts, and Web runtime/device and signing evidence remain
+outside this source slice.
