@@ -528,3 +528,26 @@ removed. No open PR remains. The task stays `in_progress` because the immutable
 Next gate implementation, NextUID/harness, uploader/verifier/attestation,
 API29/16KiB APK receipts, and Web runtime/device and signing evidence remain
 outside this source slice.
+
+## Bounded pipe frame transport — December 5, 2026
+
+Root approves `research/frame-sink-decision.md` on main `a5112d0` under frozen
+Next A6. The existing constructors have no transport; this slice adds a
+borrowed nonblocking pipe sink with exact prefix accounting, absolute monotonic
+deadlines and permanent poison after any transport failure. The caller keeps
+SIGPIPE ignored and owns fd lifetime. The helper queries those preconditions
+without changing process signal state or descriptor flags.
+
+p2 implements production C and its spec section. p3 implements a separate
+real-constructor composition harness. p4 implements real-pipe/fault tests and
+the library-only interposition header. p5 implements the hosted shell wrapper
+and Native workflow integration. Root owns the API/decision, integration, Git
+and hosted acceptance. All four are ordinary Pi; watchdog `w6V:p6` is excluded.
+
+Independent source review ACKs production SHA-256
+`764f25256f9632b3b682f79b974b1e90b171920859b9e4bd15d61704f90be94c`.
+The reviewed code uses fresh monotonic samples before each write and poll,
+clamps deadline arithmetic before multiplication/addition, and prohibits
+further writes after failure. Hosted tests and Android compile/link probes
+remain pending. This helper does not supply the full event state machine,
+driver, semantic admission, runtime/device gates or release acceptance.
