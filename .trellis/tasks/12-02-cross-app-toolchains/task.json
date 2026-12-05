@@ -9,18 +9,18 @@
   "assignee": "lichengyu",
   "createdAt": "2026-12-03",
   "completedAt": null,
-  "branch": "main",
+  "branch": "feat/toolchain-frame-sink-20261205",
   "base_branch": "main",
-  "commit": "0f784055cf669e6cc143c75e057dbb9bd01aeeb9",
-  "pr_url": null,
+  "commit": "5ac9c3aba274456f57c24445e336b63394bb5cd2",
+  "pr_url": "https://github.com/azurekiln2333/qflistudio-web/pull/14",
   "children": [],
   "parent": null,
   "meta": {
     "contractSha": "b3c53351fd01cc3dd6996aa910e9bbbaa302098d",
     "contractDesignBlob": "8d87159148ffc43ff8a2d9e93023e868bcd394f1",
     "latestMergedMainSha": "0f784055cf669e6cc143c75e057dbb9bd01aeeb9",
-    "openPrUrl": null,
-    "openPrHeadSha": null,
+    "openPrUrl": "https://github.com/azurekiln2333/qflistudio-web/pull/14",
+    "openPrHeadSha": "5ac9c3aba274456f57c24445e336b63394bb5cd2",
     "coreImplementationSha": "97cad7ed134f6f9f3f1dae00a1a4a51586b4a524",
     "nextGateImplementationSha": null
   }

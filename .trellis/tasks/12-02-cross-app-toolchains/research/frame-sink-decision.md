@@ -11,11 +11,14 @@ without transport. This slice supplies transport for a future single writer.
 
 New production files are native/toolchain/events/qfli_frame_sink.h/.c. Root
 owns this decision/header and task/spec integration; p2 owns the C source.
-p4 owns test/native/toolchain_frame_sink_harness.c and
-test/native/toolchain_frame_sink_interpose.h. p5 owns
+p4 initially owns test/native/toolchain_frame_sink_harness.c and
+test/native/toolchain_frame_sink_interpose.h. p5 initially owns
 scripts/test_toolchain_frame_sink.sh and the Native workflow integration.
-p3 owns test/native/toolchain_frame_sink_composition.c; the native reviewer
-inspects production and test source without mutation. Preserve others'
+p3 initially owns test/native/toolchain_frame_sink_composition.c. After
+repeated provider interruptions, root transfers these source assignments to
+sink_fault_tests, sink_hosted_gate and sink_composition respectively; p3/p4/p5
+provide independent read-only reviews. The native reviewer inspects production
+and test source without mutation. Preserve others'
 edits. Existing constructors, request helpers, shipping payloads, dependency
 pins, UI and HTTP behavior remain outside this change.
 
@@ -82,6 +85,9 @@ EINTR, EAGAIN, poll/clock/metadata failures, zero write and partial-prefix
 errors. Positive injected writes must really write their reported bytes.
 Audit the library OBJECT undefined symbols to prove all relevant wrappers and
 reject raw/fortified/redirected bypasses. Harness calls remain real libc.
+Preload the same guarded POSIX feature selection and all production headers
+before remapping. sigaction must use a function-like remap so the production
+struct sigaction tag keeps its libc type. Do not weaken fortify or allow aliases.
 Use bounded subprocess/suite timeouts; no relaxed fortify/optimization.
 
 Actual NDK27.0.12077973/API24 arm64-v8a/x86_64 compile/link the unchanged
