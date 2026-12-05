@@ -523,3 +523,63 @@ raw input before checking, audits object imports and checks borrowed identities,
 failure clearing, immutability and independent document lifetimes. Actual
 NDK27/API24 arm64/x64 probes compile and link a narrow harness branch without
 executing it. No probe joins a shipping payload; v7 keeps its existing coverage.
+
+### Private pipe frame sink
+
+`native/toolchain/events/qfli_frame_sink.h` transports one already-validated
+frame into a private pipe. It is transport only. Constructors still build bytes
+and never write. No driver, sequence tracker or terminal arbiter exists yet.
+
+Init borrows an existing `O_WRONLY|O_NONBLOCK` FIFO and never creates, closes,
+duplicates or retunes it. It clears `fd=-1`/`ready=0` first, then checks
+`fstat` `S_ISFIFO`, `F_GETFL` access mode and nonblocking flag, and queries the
+SIGPIPE disposition. It installs no handler and changes no mask or pending set.
+An unsuitable descriptor returns BAD_FD, a nonignored SIGPIPE returns
+SIGPIPE_UNSAFE, and syscall failure returns IO. Metadata EINTR fails closed.
+Only full success stores the fd and sets `ready=1`. Reinitializing a failed
+stream to resume output is a contract violation; retire it and open a new
+channel.
+
+Write takes one immutable, nonoverlapping frame of 2..65536 bytes ending in a
+single LF, with no interior raw LF and no NUL, plus an absolute normalized
+nonnegative `CLOCK_MONOTONIC` deadline. Supplied written storage is zeroed first.
+Null arguments reject. A nonready sink returns POISONED before any syscall.
+Length, framing or deadline defects return INVALID_ARGUMENT and leave readiness
+intact. JSON, UTF-8 and event semantics stay the caller's responsibility.
+
+Each write call rechecks descriptor properties and SIGPIPE once before its first
+write syscall. The single caller owns the stream and keeps fd identity, open-file
+description flags and disposition stable for the whole channel lifetime,
+including between calls, and prevents alternate writers, close and fd reuse.
+Thread cancellation, nonlocal exit and reentrant calls are forbidden during init
+and write. Sample `CLOCK_MONOTONIC` freshly before every write attempt, retry and
+poll. An already expired deadline returns TIMEOUT even when the pipe is writable.
+Positive writes advance the emitted prefix. Short writes continue and write
+EINTR retries after a new sample. EAGAIN/EWOULDBLOCK polls POLLOUT with remaining
+time rounded up to whole milliseconds and clamped to INT_MAX without overflow.
+Poll EINTR and timeout recompute remaining time against the same absolute
+deadline, and readiness never extends it. POLLERR/POLLHUP/POLLNVAL, readiness
+without POLLOUT, a zero write, EPIPE and other IO errors fail closed.
+
+Every transport, precondition and clock failure plus TIMEOUT sets `ready=0`,
+even when written is zero. Later calls return POISONED and emit nothing. A failed
+frame is never replayed, and no terminal frame may follow its partial prefix on
+the same stream. Success means the last write accepted every byte, with no
+post-completion clock sample; it does not prove peer receipt or terminal state.
+This sink buffers nothing, allocates nothing, writes no diagnostics, transfers
+no fd ownership and enforces no aggregate frame or text budget. A future writer
+owns ordering, effective limits, terminal decisions and process exit.
+
+The hosted Linux gate uses real nonblocking pipes with actual production source,
+strict C11/O1/ASan/UBSan, exact emitted bytes, a full 65536-byte frame drained
+concurrently, constructor composition, expired deadlines, peer closure and
+SIGPIPE survival, invalid descriptor kinds, access modes, flags and dispositions,
+unchanged borrowed flags, input immutability and permanent poison. Library-only
+post-libc interposition covers short writes, EINTR, EAGAIN, poll/clock/metadata
+failures, zero write and partial-prefix errors; positive injected writes emit
+their reported bytes, and an object undefined-symbol audit rejects raw, fortified
+or redirected bypasses. Actual NDK27/API24 arm64/x64 probes compile and link the
+unchanged source with a narrow target harness branch, without remaps, sanitizers
+or execution, and verify builtins, ELF class/machine and nonzero PIE entry. v7
+keeps its prior coverage and skips this probe. Probe outputs never join shipping
+payloads. Source review alone establishes no hosted, driver or device acceptance.
