@@ -397,13 +397,21 @@ static int terminal_once(int is_error)
     CHECK(allocation_calls == allocated);
 
     CHECK(close_owned(&owned, 1));
-    CHECK(expect_stream(owned.fds[0], frames.accepted,
-                        frames.accepted_length));
-    if (is_error)
-        CHECK(expect_stream(owned.fds[0], frames.error,
-                            frames.error_length));
-    else
-        CHECK(expect_stream(owned.fds[0], frames.done, frames.done_length));
+    {
+        unsigned char expected_stream[sizeof(frames.accepted) + sizeof(frames.error)];
+        size_t expected_length = frames.accepted_length;
+        memcpy(expected_stream, frames.accepted, frames.accepted_length);
+        if (is_error) {
+            memcpy(expected_stream + expected_length, frames.error,
+                   frames.error_length);
+            expected_length += frames.error_length;
+        } else {
+            memcpy(expected_stream + expected_length, frames.done,
+                   frames.done_length);
+            expected_length += frames.done_length;
+        }
+        CHECK(expect_stream(owned.fds[0], expected_stream, expected_length));
+    }
     ok = 1;
 cleanup:
     retire_channel(&owned);
