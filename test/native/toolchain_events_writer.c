@@ -397,6 +397,7 @@ static int terminal_once(int is_error)
     CHECK(allocation_calls == allocated);
 
     CHECK(close_owned(&owned, 1));
+    CHECK(expect_stream(owned.fds[0], frames.accepted,
                         frames.accepted_length));
     if (is_error)
         CHECK(expect_stream(owned.fds[0], frames.error,
