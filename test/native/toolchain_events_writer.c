@@ -493,6 +493,8 @@ static int retryable_rejection(void)
     allocated = allocation_calls;
     CHECK(qfli_toolchain_events_write_accepted(&events, doc, &deadline) ==
           QFLI_TOOLCHAIN_EVENTS_OK);
+    CHECK(expect_stream(owned.fds[0], frames.accepted,
+                        frames.accepted_length));
 
     /* Null deadline and null document are argument errors, not poison. */
     CHECK(qfli_toolchain_events_write_done(&events, doc, 2u, 0u, 0, NULL) ==
@@ -534,13 +536,10 @@ static int retryable_rejection(void)
     qfli_toolchain_events_release(&events);
     CHECK(close_owned(&owned, 1));
     {
-        unsigned char expected_stream[sizeof(frames.accepted) + sizeof(frames.error)];
-        size_t expected_length = frames.accepted_length;
-        memcpy(expected_stream, frames.accepted, frames.accepted_length);
-        memcpy(expected_stream + expected_length, frames.error,
-               frames.error_length);
-        expected_length += frames.error_length;
-        CHECK(expect_stream(owned.fds[0], expected_stream, expected_length));
+        unsigned char expected_stream[sizeof(frames.error)];
+        memcpy(expected_stream, frames.error, frames.error_length);
+        CHECK(expect_stream(owned.fds[0], expected_stream,
+                            frames.error_length));
     }
     ok = 1;
 cleanup:
