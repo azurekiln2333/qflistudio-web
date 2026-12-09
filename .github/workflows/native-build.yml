@@ -9,6 +9,7 @@ on:
       - .github/workflows/native-build.yml
       - scripts/test_toolchain_terminal_frame.sh
       - scripts/test_toolchain_frame_sink.sh
+      - scripts/test_toolchain_events.sh
       - scripts/build_nginx_*.sh
       - scripts/nginx_cc.sh
       - scripts/build_web_syntax.py
@@ -33,6 +34,7 @@ on:
       - .github/workflows/native-build.yml
       - scripts/test_toolchain_terminal_frame.sh
       - scripts/test_toolchain_frame_sink.sh
+      - scripts/test_toolchain_events.sh
       - scripts/build_nginx_*.sh
       - scripts/nginx_cc.sh
       - scripts/build_web_syntax.py
@@ -108,6 +110,11 @@ jobs:
         run: |
           bash scripts/test_toolchain_frame_sink.sh "$PWD/build/ci/linux/frame-sink test" \
             2>&1 | tee build/ci/linux/logs/toolchain-frame-sink-test.log
+
+      - name: Test serialized toolchain event writer
+        run: |
+          bash scripts/test_toolchain_events.sh "$PWD/build/ci/linux/events test" \
+            2>&1 | tee build/ci/linux/logs/toolchain-events-test.log
 
       - name: Test toolchain request correlation envelope
         run: |
@@ -371,6 +378,13 @@ jobs:
           bash scripts/test_toolchain_frame_sink.sh \
             "$PWD/build/ci/android/$TARGET_ABI/frame-sink-link-check" --android "$TARGET_ABI" \
             2>&1 | tee "build/ci/android/$TARGET_ABI/logs/frame-sink-cross-compile.log"
+
+      - name: Cross-compile serialized toolchain event writer without execution
+        if: matrix.abi == 'arm64-v8a' || matrix.abi == 'x86_64'
+        run: |
+          bash scripts/test_toolchain_events.sh \
+            "$PWD/build/ci/android/$TARGET_ABI/toolchain-events-link-check" --android "$TARGET_ABI" \
+            2>&1 | tee "build/ci/android/$TARGET_ABI/logs/toolchain-events-cross-compile.log"
 
       - name: Cross-compile two-ABI request envelope without execution
         if: matrix.abi == 'arm64-v8a' || matrix.abi == 'x86_64'

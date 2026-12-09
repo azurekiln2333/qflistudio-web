@@ -529,6 +529,83 @@ Next gate implementation, NextUID/harness, uploader/verifier/attestation,
 API29/16KiB APK receipts, and Web runtime/device and signing evidence remain
 outside this source slice.
 
+## Serialized event writer source readiness — December 6, 2026
+
+PR #14 head `15b4db83567ea120515cd6aa94e4627d839c2303` merged as
+`dcd1d444015d93c946007bbe3470c4ed9a082d32` at 13:24:41 UTC on December 5.
+All five exact-main push runs for that SHA completed successfully: Cloud
+`47524864763`, Native `47524864887`, Native OHOS `47524864815`, App packages
+`47524864881` and Native Apple `47524864841`. App and Apple each took about
+an hour; their package jobs executed and the non-tag release job stayed
+skipped. These conclusions close the frame-sink main gate only. They are not
+event-writer evidence.
+
+Branch `feat/toolchain-manifest-sink-20261206` starts at that main. Root
+reviewed and approved the bounded accepted-plus-one-terminal writer composition
+on 2026-12-06. The approval covers this slice only; it does not retroactively
+approve earlier drafts and is not a hosted result.
+
+Ownership for this slice is fixed as follows. `wA4:p4`
+(`newapi/gpt-6.1-sol`, `max`) is the sole production owner of
+`native/toolchain/events/qfli_toolchain_events.h` and `.c`. `wA4:p5`
+(`newapi/deepseek-v4.1-flash`, `max`) owns
+`test/native/toolchain_events_writer.c`,
+`test/native/toolchain_events_probe.c` and `scripts/test_toolchain_events.sh`.
+`wA4:p6` (`newapi/deepseek-v4.1-flash`, `max`) is the independent reviewer of
+production and CI source without authorship. `wA4:p7`
+(`newapi/deepseek-v4.1-flash`, `max`) owns the
+`.github/workflows/native-build.yml` wiring, the
+`Serialized toolchain event writer` section in
+`.trellis/spec/backend/native-runtime.md` and these task records. The watchdog
+is separate and holds no implementation assignment.
+
+Commit, push and PR authority changed on 2026-12-06. By explicit user
+instruction, `wA4:p4` now holds sole commit, push and PR ownership for branch
+`feat/toolchain-manifest-sink-20261206`. Root's earlier staging and merge
+reservation is superseded for this branch. `wA4:p7` therefore does not commit
+or push its records; it reports READY paths to `wA4:p4`.
+
+`wA4:p7` does not edit the production header or source, and does not edit
+`wA4:p5`'s test files. All three `wA4:p5` test files exist in the worktree.
+
+## `wA4:p4` production receipt — 2026-12-06
+
+`wA4:p4` committed the production pair as `473e561`
+(`feat(toolchain): serialize accepted and terminal events`):
+`native/toolchain/events/qfli_toolchain_events.c` (242 lines) and
+`qfli_toolchain_events.h` (90 lines). This record verified each claim below
+against that revision by reading the source; the verification is a source
+read, not a hosted or review result.
+
+- The writer retains the borrowed sink pointer (`events->sink = sink`) rather
+  than copying the sink, so a transport failure clears the shared sink's flags.
+- The translation unit includes `qfli_accepted_frame.h` directly.
+- `write_done` and `write_error` check sequence, call the real terminal
+  constructor, then recheck the recorded session with `same_session` before the
+  transport call. A valid construction from another session is demoted to
+  `QFLI_TERMINAL_FRAME_PRE_REJECT` and reports FRAME_REJECT.
+- The terminal flag is set only after the transport call returns OK.
+- The entry check fails closed with TRANSPORT and poisons the writer when the
+  borrowed sink's `ready` flag is already clear, keeping writer state consistent
+  with shared sink poison.
+- NO_SPACE is preflight only. The sink is untouched and the writer does not
+  poison, so nothing was written and the caller may retry with a fitting frame.
+
+The merged terminal-frame gate is unchanged and carries no writer probe;
+former terminal-frame harness and wrapper edits were withdrawn and the peer
+files are pristine.
+
+`scripts/verify_app_package.py`, `scripts/ci/test_verify_app_package.py` and
+`icon/QFLIWebForge.png` are outside this assignment and stay unclaimed. They
+are not part of any writer commit.
+
+Hosted validation is pending. The Linux and Android writer steps are wired and
+their inputs exist, but no run has covered them, so the task keeps
+`in_progress`. No event-writer, driver, preview, HTTP, OHOS receiver, signing or
+release claim follows. Full task completion, section 10 handoff, the Next gate
+implementation pin, Next-UID/harness, uploader, verifier, attestation and
+device receipts all stay open.
+
 ## Bounded pipe frame transport — December 5, 2026
 
 Root approves `research/frame-sink-decision.md` on main `a5112d0` under frozen
@@ -551,3 +628,70 @@ clamps deadline arithmetic before multiplication/addition, and prohibits
 further writes after failure. Hosted tests and Android compile/link probes
 remain pending. This helper does not supply the full event state machine,
 driver, semantic admission, runtime/device gates or release acceptance.
+
+## Cross-agent coordination policy — December 6, 2026
+
+The user mandates the following operational policy for this task. It governs
+how agents in this task execute and coordinate. It records working rules only:
+it is not a claim that any provider configuration was changed for Codex,
+Claude, Pi or Herdr, and no provider setting in this repository is modified by
+it.
+
+### Execution boundary
+
+- Every build, test, analysis, lint, dependency install, dependency restore,
+  package and emulator run happens on GitHub-hosted Actions runners. Read the
+  result with `gh`, using the run ID, job ID and exact head SHA.
+- No agent invokes a local compiler, packager, emulator, analyzer or package
+  manager, directly or through WSL, Docker or a sibling directory.
+- Local work is limited to source text, Git object and metadata inspection, and
+  this task's records.
+
+### Temporary material
+
+- Temporary files, checkouts and worktrees exist only under
+  `E:/MyNewProjects/Temp/`. Never create them inside the repository, its parents
+  or a sibling product repository.
+- Temporary material never enters a commit. Reviewed material moves out of Temp
+  only through the normal commit path.
+
+### Fixed execution roster
+
+- Execution stays inside exactly these four existing panes.
+
+| Pane | Provider / model / thinking | Assignment |
+| --- | --- | --- |
+| `wA4:p4` | `newapi/gpt-6.1-sol` / `max` | Sole production owner of `native/toolchain/events/qfli_toolchain_events.h` and `.c` |
+| `wA4:p5` | `newapi/deepseek-v4.1-flash` / `max` | The three writer test files |
+| `wA4:p6` | `newapi/deepseek-v4.1-flash` / `max` | Production and CI source review |
+| `wA4:p7` | `newapi/deepseek-v4.1-flash` / `max` | Workflow, spec and task records only |
+
+- No agent creates, spawns or recruits another agent, pane or provider
+  session, and no agent broadcasts recursively to other panes.
+- The watchdog stays a separate session and takes no implementation
+  assignment.
+- A missing or interrupted owner is reported to root. Work does not silently
+  transfer to a new pane, and root records any reassignment before the new
+  owner edits the file.
+- `wA4:p7` does not edit the production header or source and does not edit
+  `wA4:p5`'s test files.
+
+### Retry ceiling
+
+- An operation may be repeated at most 100 attempts in total.
+- Inspect the actual outcome of an attempt before repeating any mutation. Read
+  the `gh` run or job conclusion, the job log, or the Git object and ref state,
+  and confirm whether the previous attempt changed anything.
+- A mutation is any push, re-dispatch, branch update, file rewrite or
+  workflow-triggering commit. Never repeat one whose effect is unknown.
+- Reaching the ceiling is a blocker reported to root, not a reason to press
+  harder.
+
+### Scope
+
+- Each owner edits only its assigned paths and keeps every peer change.
+- No scope expansion, no unrequested refactor and no change to another
+  product's repository from this task.
+- Work outside an owner's assignment is reported, not implemented.
+
+
