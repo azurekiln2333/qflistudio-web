@@ -256,8 +256,11 @@ cleanup:
 static int expect_silent(int fd)
 {
     unsigned char byte;
-    ssize_t count = read(fd, &byte, 1u);
+    ssize_t count;
 
+    do {
+        count = read(fd, &byte, 1u);
+    } while (count < 0 && errno == EINTR);
     if (count == 0) return 1;
     return count < 0 && (errno == EAGAIN || errno == EWOULDBLOCK);
 }
@@ -530,9 +533,15 @@ static int retryable_rejection(void)
     CHECK(allocation_calls == allocated);
     qfli_toolchain_events_release(&events);
     CHECK(close_owned(&owned, 1));
-    CHECK(expect_stream(owned.fds[0], frames.accepted,
-                        frames.accepted_length));
-    CHECK(expect_stream(owned.fds[0], frames.error, frames.error_length));
+    {
+        unsigned char expected_stream[sizeof(frames.accepted) + sizeof(frames.error)];
+        size_t expected_length = frames.accepted_length;
+        memcpy(expected_stream, frames.accepted, frames.accepted_length);
+        memcpy(expected_stream + expected_length, frames.error,
+               frames.error_length);
+        expected_length += frames.error_length;
+        CHECK(expect_stream(owned.fds[0], expected_stream, expected_length));
+    }
     ok = 1;
 cleanup:
     retire_channel(&owned);
