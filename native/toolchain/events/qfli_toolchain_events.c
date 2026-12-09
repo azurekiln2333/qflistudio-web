@@ -60,6 +60,8 @@ static qfli_toolchain_events_result transport(
 
     sent = qfli_frame_sink_write(events->sink, events->buffer, length,
                                  deadline, &written);
+    if (sent == QFLI_FRAME_SINK_INVALID_ARGUMENT)
+        return QFLI_TOOLCHAIN_EVENTS_INVALID_ARGUMENT;
     if (sent != QFLI_FRAME_SINK_OK) {
         events->poisoned = 1U;
         return QFLI_TOOLCHAIN_EVENTS_TRANSPORT;

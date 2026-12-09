@@ -583,3 +583,77 @@ unchanged source with a narrow target harness branch, without remaps, sanitizers
 or execution, and verify builtins, ELF class/machine and nonzero PIE entry. v7
 keeps its prior coverage and skips this probe. Probe outputs never join shipping
 payloads. Source review alone establishes no hosted, driver or device acceptance.
+
+### Serialized toolchain event writer
+
+`native/toolchain/events/qfli_toolchain_events.h` is the bounded
+accepted-plus-one-terminal composition over the real constructors and the
+private sink. It owns ordering and terminal single-shot only, for exactly one
+accepted frame followed by exactly one terminal frame. It is not a general
+event writer, not a driver and not driver completion. It performs no request
+parsing, semantic admission, action execution, process exit or peer
+confirmation. Caller state is one `qfli_toolchain_events` value, initialized
+once per channel; the writer holds a borrowed sink pointer and copies the
+documents it needs. Never reinitialize a poisoned writer to resume output on
+the same channel.
+
+Init clears state, requires an already ready sink (`fd >= 0` and `ready`),
+rejects an uninitialized or poisoned sink as INVALID_STATE, and records the
+exact 32-byte lowercase sessionId proven by `qfli_request_envelope_check`.
+Sequence 1 is always accepted and the counter starts at 2. `write_accepted`
+requires that recorded session, encodes through the real accepted constructor
+and is not repeatable. A short write, deadline, descriptor or clock failure
+reports TRANSPORT and permanently poisons both the writer and the borrowed
+sink; a poisoned writer returns TRANSPORT without syscalls whatever arguments
+follow.
+
+The writer includes `qfli_accepted_frame.h` directly instead of reaching the
+accepted constructor through an intermediate header. `write_done` and
+`write_error` require sequence equality with the writer's counter, then call
+the real terminal constructor, then recheck the recorded session with
+`same_session` before any transport call. A frame built from another session's
+document is demoted to `QFLI_TERMINAL_FRAME_PRE_REJECT` and reports FRAME_REJECT.
+The terminal flag is set only after the transport call returns OK.
+
+Error text is bounded to 4096 decoded bytes before encoding. Unknown error
+codes, out-of-range exit codes, invalid truncation flags and constructor rejects
+return INVALID_TERMINAL and leave the channel usable. NO_SPACE is a preflight
+result: the sink is not touched and the writer does not poison, so nothing was
+written and the caller may retry with a fitting frame. An entry check also fails
+closed with TRANSPORT and poisons the writer when the borrowed sink's `ready`
+flag is already clear, keeping writer state consistent with shared sink poison.
+One successful terminal frame sets the terminal flag: every later event, and
+accepted itself, returns INVALID_STATE and emits nothing. `release` never writes
+and never closes the borrowed descriptor. The writer allocates nothing and keeps
+no static mutable state; the caller serializes calls.
+
+Hosted Linux will compose the writer with real parser, envelope, both constructors
+and the real sink under strict C11/O1/ASan/UBSan and compare complete two-frame
+streams byte for byte. It covers pre-accept terminal rejection, another
+session's document, repeated accepted, skipped sequence, the 4096/4097 text
+boundary, terminal single-shot, unchanged failed preflight, expired deadlines,
+a full-pipe failure that keeps its exact partial prefix, unbound writers and
+link-only allocation guards. An object undefined-symbol audit requires the real
+envelope, accepted, done, error and sink imports and rejects every other
+dependency. Actual NDK27/API24 arm64/x64 probes compile and link the writer and
+a narrow probe branch without execution, remaps or sanitizers. v7 keeps prior
+coverage and skips the probe. These tests never prove stdout emission, request
+admission, driver startup, Android/OHOS runtime, Next-UID, preview availability
+or release acceptance.
+
+Status on 2026-12-06: root approved this bounded accepted-plus-one-terminal
+composition, the `.github/workflows/native-build.yml` step and its two path
+triggers are wired to `scripts/test_toolchain_events.sh`, and all three test
+files exist. Hosted validation is pending: the Linux and Android writer steps
+are wired with existing inputs but have not been executed, so no result is
+recorded for this layer. Do not describe these gates as passed. Do not add
+writer probes to the terminal-frame harness or wrapper: the merged
+terminal-frame slice stays unchanged.
+
+Ownership: `wA4:p4` (`newapi/gpt-6.1-sol`, `max`) is the sole production owner
+of the header and source and holds the sink-pointer and terminal-session
+revision. `wA4:p5` (`newapi/deepseek-v4.1-flash`, `max`) owns the three test
+files. `wA4:p6` reviews production and CI. `wA4:p7`
+(`newapi/deepseek-v4.1-flash`, `max`) owns this section, the workflow wiring and
+the task records. Align this section to a new production revision only after
+`wA4:p4` reports READY.
