@@ -217,23 +217,26 @@ static size_t drain(int fd, unsigned char *into, size_t capacity)
     return total;
 }
 
-/* Exact bytes, then prove nothing extra was appended. The writer end may
- * already be closed, so EOF also counts as "nothing extra". */
-static int expect_stream(int fd, const unsigned char *expected, size_t length)
+/* Consume exactly the expected bytes, stopping at the end of the requested
+ * range. There is deliberately no trailing-byte probe here: a later frame may
+ * legitimately follow on the same descriptor. Premature EOF, a byte mismatch
+ * or an expired deadline fails. */
+static int expect_prefix(int fd, const unsigned char *expected, size_t length)
 {
     unsigned char seen[4096];
-    unsigned char extra;
+    struct timespec deadline;
     size_t total = 0u;
-    ssize_t tail;
-    int ok = 0;
 
+    if (!deadline_in(&deadline, 5)) return 0;
     while (total < length) {
         size_t want = sizeof(seen) < length - total ? sizeof(seen)
                                                     : length - total;
-        ssize_t count = read(fd, seen, want);
+        ssize_t count;
+
+        if (!before_deadline(&deadline)) return 0;
+        count = read(fd, seen, want);
         if (count > 0) {
-            if (memcmp(seen, expected + total, (size_t)count) != 0)
-                goto cleanup;
+            if (memcmp(seen, expected + total, (size_t)count) != 0) return 0;
             total += (size_t)count;
         } else if (count < 0 && errno == EINTR) {
             continue;
@@ -241,15 +244,33 @@ static int expect_stream(int fd, const unsigned char *expected, size_t length)
             struct timespec pause = {0, 1000000L};
             (void)nanosleep(&pause, NULL);
         } else {
-            goto cleanup;
+            return 0;
         }
     }
-    tail = read(fd, &extra, 1u);
-    if (tail > 0) goto cleanup;
-    if (tail < 0 && errno != EAGAIN && errno != EWOULDBLOCK) goto cleanup;
-    ok = 1;
-cleanup:
-    return ok;
+    return 1;
+}
+
+/* Exact bytes, then prove nothing extra was appended. A closed writer reports
+ * EOF and an open writer with nothing queued reports EAGAIN: both mean "no
+ * extra byte" and both succeed. EINTR retries within the same deadline. */
+static int expect_stream(int fd, const unsigned char *expected, size_t length)
+{
+    unsigned char extra;
+    struct timespec deadline;
+
+    if (!expect_prefix(fd, expected, length)) return 0;
+    if (!deadline_in(&deadline, 5)) return 0;
+    for (;;) {
+        ssize_t tail;
+
+        if (!before_deadline(&deadline)) return 0;
+        tail = read(fd, &extra, 1u);
+        if (tail == 0) return 1;
+        if (tail > 0) return 0;
+        if (errno == EINTR) continue;
+        if (errno == EAGAIN || errno == EWOULDBLOCK) return 1;
+        return 0;
+    }
 }
 
 /* A rejected call emits no byte. EOF after retirement also counts. */
@@ -493,6 +514,8 @@ static int retryable_rejection(void)
     allocated = allocation_calls;
     CHECK(qfli_toolchain_events_write_accepted(&events, doc, &deadline) ==
           QFLI_TOOLCHAIN_EVENTS_OK);
+    /* The channel is still open and holds only the accepted frame, so the
+     * strict whole-stream check proves accepted alone was written. */
     CHECK(expect_stream(owned.fds[0], frames.accepted,
                         frames.accepted_length));
 
@@ -576,18 +599,23 @@ static int text_boundary(void)
     allocated = allocation_calls;
     CHECK(qfli_toolchain_events_write_accepted(&events, doc, &deadline) ==
           QFLI_TOOLCHAIN_EVENTS_OK);
+    /* Accepted is the only frame on the channel, so it is drained exactly once
+     * with the strict check before any terminal byte exists. */
+    CHECK(expect_stream(owned.fds[0], frames.accepted,
+                        frames.accepted_length));
 
+    /* 4097 decoded bytes is rejected before encoding and emits nothing. */
     CHECK(qfli_toolchain_events_write_error(&events, doc, 2u,
           QFLI_TERMINAL_BAD_REQUEST, text, 4097u, 1u, 0, &deadline) ==
           QFLI_TOOLCHAIN_EVENTS_INVALID_TERMINAL);
+    CHECK(expect_silent(owned.fds[0]));
     CHECK(qfli_toolchain_events_write_error(&events, doc, 2u,
           QFLI_TERMINAL_RUN_FAILED, text, 4096u, 7u, 1, &deadline) ==
           QFLI_TOOLCHAIN_EVENTS_OK);
     CHECK(allocation_calls == allocated);
     qfli_toolchain_events_release(&events);
     CHECK(close_owned(&owned, 1));
-    CHECK(expect_stream(owned.fds[0], frames.accepted,
-                        frames.accepted_length));
+    /* Accepted was consumed once: only the exact terminal frame remains. */
     CHECK(expect_stream(owned.fds[0], frames.error, frames.error_length));
     ok = 1;
 cleanup:
@@ -688,8 +716,10 @@ static int partial_prefix_poison(void)
     qfli_toolchain_events_release(&events);
     CHECK(close_owned(&owned, 1));
 
-    /* Exact accepted frame, then a strict non-empty prefix of the terminal. */
-    CHECK(expect_stream(owned.fds[0], frames.accepted,
+    /* Exact accepted frame, then a strict non-empty prefix of the terminal.
+     * The accepted comparison must not probe past the frame: the terminal
+     * prefix is already in flight behind it. */
+    CHECK(expect_prefix(owned.fds[0], frames.accepted,
                         frames.accepted_length));
     prefix = drain(owned.fds[0], seen, sizeof(seen));
     CHECK(prefix != SIZE_MAX);
@@ -822,35 +852,41 @@ static int preflight_keeps_sink_usable(void)
     channel owned = {{-1, -1}, 0};
     expected_frames frames;
     struct timespec deadline;
-    unsigned char text[sizeof(error_text) - 1u];
+    unsigned char text[4097];
     int ok = 0;
 
     doc = parse_owned(error_request, sizeof(error_request) - 1u);
     CHECK(doc != NULL);
-    memcpy(text, error_text, sizeof(text));
-    CHECK(build_expected(doc, text, sizeof(text), &frames));
+    /* A valid, fully readable 4097-byte fixture: the rejection is about the
+     * byte count, not about content or a read past the buffer. */
+    memset(text, 'y', sizeof(text));
+    CHECK(build_expected(doc, text, 4096u, &frames));
     CHECK(bind_sink(&sink, &owned));
     CHECK(qfli_toolchain_events_init(&events, &sink, doc) ==
           QFLI_TOOLCHAIN_EVENTS_OK);
     CHECK(deadline_in(&deadline, 5));
     CHECK(qfli_toolchain_events_write_accepted(&events, doc, &deadline) ==
           QFLI_TOOLCHAIN_EVENTS_OK);
+    /* Drain accepted exactly once before the rejections: the later silence
+     * check must observe rejected calls only, never queued accepted bytes. */
+    CHECK(expect_stream(owned.fds[0], frames.accepted,
+                        frames.accepted_length));
     /* Argument and text rejections are preflight-only. */
     CHECK(qfli_toolchain_events_write_done(&events, doc, 2u, 256u, 0,
                                            &deadline) ==
           QFLI_TOOLCHAIN_EVENTS_INVALID_TERMINAL);
     CHECK(qfli_toolchain_events_write_error(&events, doc, 2u,
-          QFLI_TERMINAL_BAD_REQUEST, text, sizeof(text) + 1u, 1u, 0,
+          QFLI_TERMINAL_BAD_REQUEST, text, 4097u, 1u, 0,
           &deadline) == QFLI_TOOLCHAIN_EVENTS_INVALID_TERMINAL);
     CHECK(expect_silent(owned.fds[0]));
     /* The same terminal sequence still succeeds: nothing was poisoned. */
     CHECK(qfli_toolchain_events_write_error(&events, doc, 2u,
-          QFLI_TERMINAL_RUN_FAILED, text, sizeof(text), 7u, 1, &deadline) ==
+          QFLI_TERMINAL_RUN_FAILED, text, 4096u, 7u, 1, &deadline) ==
           QFLI_TOOLCHAIN_EVENTS_OK);
     qfli_toolchain_events_release(&events);
     CHECK(close_owned(&owned, 1));
-    CHECK(expect_stream(owned.fds[0], frames.accepted,
-                        frames.accepted_length));
+    /* Accepted was already consumed once; the terminal frame is exact and
+     * final, with no second accepted read. */
     CHECK(expect_stream(owned.fds[0], frames.error, frames.error_length));
     ok = 1;
 cleanup:
@@ -948,6 +984,8 @@ static int init_document_is_copied(void)
     channel owned = {{-1, -1}, 0};
     unsigned char first[1024];
     size_t first_length = 0u;
+    unsigned char done[1024];
+    size_t done_length = 0u;
     struct timespec deadline;
     int ok = 0;
 
@@ -974,7 +1012,13 @@ static int init_document_is_copied(void)
           QFLI_TOOLCHAIN_EVENTS_OK);
     qfli_toolchain_events_release(&events);
     CHECK(close_owned(&owned, 1));
-    CHECK(expect_stream(owned.fds[0], first, first_length));
+    /* Accepted then done share this descriptor, so accepted is a prefix. The
+     * terminal frame must still be exact and last. */
+    CHECK(qfli_terminal_frame_done(replacement, 2u, 0u, 0, done,
+                                   sizeof(done), &done_length) ==
+          QFLI_TERMINAL_FRAME_OK);
+    CHECK(expect_prefix(owned.fds[0], first, first_length));
+    CHECK(expect_stream(owned.fds[0], done, done_length));
     ok = 1;
 cleanup:
     retire_channel(&owned);
@@ -1025,11 +1069,14 @@ static int independent_streams(void)
     qfli_toolchain_events_release(&events[0]);
     qfli_toolchain_events_release(&events[1]);
     CHECK(close_owned(&owned[0], 1) && close_owned(&owned[1], 1));
-    CHECK(expect_stream(owned[0].fds[0], frames[0].accepted,
+    /* Each descriptor carries accepted then its own terminal frame, so the
+     * accepted comparisons are prefixes and the terminal comparisons are
+     * exact and final. */
+    CHECK(expect_prefix(owned[0].fds[0], frames[0].accepted,
                         frames[0].accepted_length));
     CHECK(expect_stream(owned[0].fds[0], frames[0].done,
                         frames[0].done_length));
-    CHECK(expect_stream(owned[1].fds[0], frames[1].accepted,
+    CHECK(expect_prefix(owned[1].fds[0], frames[1].accepted,
                         frames[1].accepted_length));
     CHECK(expect_stream(owned[1].fds[0], frames[1].error,
                         frames[1].error_length));
